@@ -3,7 +3,7 @@
 // ============================================================================
 
 (() => {
-  const { ZONES, TIER_ORDER, RARITIES, SPECIES, UPGRADES, SKILL_BRANCHES, SKILLS, MUTATIONS, DECOR_TIERS, DECORATIONS, TANK_THEMES, SAILORS, getSpeciesById, getMutationById, getUpgradeCost } = window.FISH_DATA;
+  const { ZONES, TIER_ORDER, RARITIES, SPECIES, UPGRADES, SKILL_BRANCHES, SKILLS, MUTATIONS, CHUM_TIERS, DECOR_TIERS, DECORATIONS, TANK_THEMES, SAILORS, getSpeciesById, getMutationById, getChumById, getUpgradeCost } = window.FISH_DATA;
   const SPRITES = window.SPRITES;
   const AUDIO = window.COZY_AUDIO;
 
@@ -36,6 +36,8 @@
       ownedThemes: ['sand'],
       activeTheme: 'sand',
       decorTierUnlocked: 1,
+      activeChum: 'basic',
+      chumStock: {},     // chumId -> remaining uses (basic is infinite)
       discovered: {},    // speciesId -> { count, maxCm, shiny }
       sailorOffers: [],
       lastOfferRefresh: 0,
@@ -60,6 +62,7 @@
       const merged = Object.assign(defaultState(), parsed);
       merged.upgrades = Object.assign(defaultState().upgrades, parsed.upgrades || {});
       if (!Array.isArray(merged.skills)) merged.skills = [];
+      if (!merged.chumStock || typeof merged.chumStock !== 'object') merged.chumStock = {};
       return merged;
     } catch {
       return defaultState();
@@ -153,8 +156,19 @@
     return Math.round(base * getDecorBonusMult() * tankLevelMult * skillMult);
   }
 
+  function getActiveWaterChum() {
+    if (chumSpots.length === 0) return null;
+    let best = getChumById(chumSpots[0].chumId);
+    for (const spot of chumSpots) {
+      const c = getChumById(spot.chumId);
+      if (c.rarityBoost > best.rarityBoost) best = c;
+    }
+    return best;
+  }
+
   function getMutationChance() {
-    return 0.08 + ((state.upgrades.lantern || 0) >= 4 ? 0.03 : 0) + (hasSkill('mutagen') ? 0.05 : 0);
+    const waterChum = getActiveWaterChum();
+    return 0.08 + ((state.upgrades.lantern || 0) >= 4 ? 0.03 : 0) + (hasSkill('mutagen') ? 0.05 : 0) + (waterChum ? waterChum.mutBonus : 0);
   }
 
   function rollRandomMutation() {
@@ -176,7 +190,8 @@
   }
 
   function getShinyChance() {
-    return 0.04 + (state.upgrades.lantern || 0) * 0.02 + (hasSkill('shiny_genes') ? 0.04 : 0);
+    const waterChum = getActiveWaterChum();
+    return 0.04 + (state.upgrades.lantern || 0) * 0.02 + (hasSkill('shiny_genes') ? 0.04 : 0) + (waterChum ? waterChum.shinyBonus : 0);
   }
 
   // ---- Fish Weight Helpers ----
@@ -269,17 +284,20 @@
     const pool = SPECIES.filter(s => s.zone === zone.id);
     const netLvl = state.upgrades.net || 0;
     const lureLvl = state.upgrades.lantern || 0;
-    const luckBoost = netLvl * 0.22 + lureLvl * 0.12;
+    const waterChum = getActiveWaterChum();
+    const chumBoost = waterChum ? waterChum.rarityBoost : 0;
+    const chumDivBoost = waterChum ? waterChum.divineBoost : 0;
+    const luckBoost = netLvl * 0.22 + lureLvl * 0.12 + chumBoost;
 
     let totalW = 0;
     const weighted = pool.map(sp => {
       let w = getTier(sp.rarity).weight;
-      if (sp.rarity === 'trash')     w *= Math.max(0.22, 1 - netLvl * 0.10);
+      if (sp.rarity === 'trash')     w *= Math.max(0.15, 1 - netLvl * 0.10 - chumBoost * 0.25);
       if (sp.rarity === 'uncommon')  w *= (1 + luckBoost * 0.25);
       if (sp.rarity === 'rare')      w *= (1 + luckBoost * 0.55);
       if (sp.rarity === 'epic')      w *= (1 + luckBoost * 0.90);
-      if (sp.rarity === 'legendary') w *= (1 + luckBoost * 1.35) * (hasSkill('divine_luck') ? 1.65 : 1);
-      if (sp.rarity === 'divine')    w *= (1 + luckBoost * 1.90) * (hasSkill('divine_luck') ? 1.65 : 1);
+      if (sp.rarity === 'legendary') w *= (1 + luckBoost * 1.35 + chumDivBoost * 0.6) * (hasSkill('divine_luck') ? 1.65 : 1);
+      if (sp.rarity === 'divine')    w *= (1 + luckBoost * 1.90 + chumDivBoost) * (hasSkill('divine_luck') ? 1.65 : 1);
       totalW += w;
       return { sp, w };
     });
@@ -531,22 +549,58 @@
     tankFishActors = next;
   }
 
-  // Click ocean to drop glowing chum sparkle
+  function updateChumPill() {
+    const pill = document.getElementById('btn-chum-pill');
+    if (!pill) return;
+    if (state.activeChum !== 'basic' && (!state.chumStock[state.activeChum] || state.chumStock[state.activeChum] <= 0)) {
+      state.activeChum = 'basic';
+    }
+    const ch = getChumById(state.activeChum);
+    const qtyText = ch.id === 'basic' ? '∞' : `×${state.chumStock[ch.id] || 0}`;
+    pill.textContent = `✨ ${ch.name} (${qtyText})`;
+    pill.style.color = ch.color;
+    pill.style.borderColor = ch.color;
+  }
+
+  // Click ocean to drop equipped tiered chum sparkle
   oceanCanvas.addEventListener('click', (e) => {
     const rect = oceanCanvas.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
     const waterTop = oceanH * 0.28;
     const dropY = Math.max(waterTop + 12, Math.min(oceanH - 20, y));
-    chumSpots.push({ x, y: dropY, life: 7.0, maxLife: 7.0 });
+
+    let ch = getChumById(state.activeChum);
+    if (ch.id !== 'basic') {
+      const stock = state.chumStock[ch.id] || 0;
+      if (stock > 0) {
+        state.chumStock[ch.id] = stock - 1;
+        if (state.chumStock[ch.id] <= 0) state.activeChum = 'basic';
+        saveState();
+      } else {
+        state.activeChum = 'basic';
+        ch = getChumById('basic');
+      }
+      updateChumPill();
+      if (activePanel === 'upgrades' && gearTab === 'chum') renderDrawer();
+    }
+
+    chumSpots.push({
+      x, y: dropY,
+      chumId: ch.id,
+      color: ch.color,
+      radius: ch.radius,
+      life: ch.duration,
+      maxLife: ch.duration
+    });
     AUDIO.playPlop();
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 10; i++) {
       oceanParticles.push({
         x, y: dropY,
-        vx: (Math.random() - 0.5) * 45,
-        vy: -10 - Math.random() * 30,
+        vx: (Math.random() - 0.5) * 52,
+        vy: -12 - Math.random() * 32,
         life: 0.7 + Math.random() * 0.5,
-        color: '#ffe57f',
+        color: ch.color,
         size: 3
       });
     }
@@ -785,21 +839,22 @@
       autoChumTimer -= dt;
       if (autoChumTimer <= 0) {
         autoChumTimer = 18;
+        const ch = getChumById(state.activeChum);
         const dropX = 60 + Math.random() * Math.max(80, oceanW - 120);
         const dropY = waterTop + 34 + Math.random() * Math.max(30, oceanH - waterTop - 60);
-        chumSpots.push({ x: dropX, y: dropY, life: 7.0, maxLife: 7.0 });
+        chumSpots.push({ x: dropX, y: dropY, chumId: ch.id, color: ch.color, radius: ch.radius, life: ch.duration, maxLife: ch.duration });
       }
     }
     for (let i = chumSpots.length - 1; i >= 0; i--) {
       chumSpots[i].life -= dt;
-      if (Math.random() < dt * 5) {
+      if (Math.random() < dt * 5.5) {
         oceanParticles.push({
           x: chumSpots[i].x + (Math.random() - 0.5) * 18,
           y: chumSpots[i].y + (Math.random() - 0.5) * 10,
           vx: (Math.random() - 0.5) * 8,
           vy: -16 - Math.random() * 12,
           life: 0.9,
-          color: '#ffe57f',
+          color: chumSpots[i].color || '#ffe57f',
           size: 2
         });
       }
@@ -826,10 +881,11 @@
 
       if (chumSpots.length > 0) {
         const c = chumSpots[0];
+        const pullR = c.radius || 240;
         const dx = c.x - f.x;
         const dy = c.y - f.y;
         const d = Math.hypot(dx, dy);
-        if (d < 240) {
+        if (d < pullR) {
           if (d > 16) {
             targetVx = (dx / d) * 34;
             targetVy = (dy / d) * 26;
@@ -1033,14 +1089,21 @@
     }
     oceanCtx.globalAlpha = 1;
 
-    // Chum glow rings
+    // Chum glow rings (color-coded by chum tier!)
     for (const c of chumSpots) {
       const pulse = 10 + Math.sin(simTime * 6) * 4;
-      oceanCtx.strokeStyle = 'rgba(255, 229, 127, 0.55)';
+      oceanCtx.save();
+      oceanCtx.strokeStyle = c.color || '#ffe57f';
+      oceanCtx.globalAlpha = 0.72;
       oceanCtx.lineWidth = 2;
       oceanCtx.beginPath();
       oceanCtx.arc(c.x, c.y, pulse, 0, Math.PI * 2);
       oceanCtx.stroke();
+      oceanCtx.globalAlpha = 0.25;
+      oceanCtx.beginPath();
+      oceanCtx.arc(c.x, c.y, pulse + 8, 0, Math.PI * 2);
+      oceanCtx.stroke();
+      oceanCtx.restore();
     }
 
     // Trawl rope & pixel net
@@ -1633,9 +1696,11 @@
       const availSP = getAvailableSkillPoints();
       titleEl.textContent = gearTab === 'gear'
         ? '⚙️ Boat & Gear Upgrades'
-        : `🌳 Skill Tree (⭐ ${availSP} SP)`;
+        : gearTab === 'chum'
+          ? '✨ Tiered Chum Bait Shop'
+          : `🌳 Skill Tree (⭐ ${availSP} SP)`;
 
-      // Sub-tab switcher: Boat Gear | Skill Tree
+      // Sub-tab switcher: Boat Gear | Chum Shop | Skill Tree
       const subTabs = document.createElement('div');
       subTabs.className = 'btn-row';
       subTabs.style.marginBottom = '2px';
@@ -1643,16 +1708,23 @@
       const gBtn = document.createElement('button');
       gBtn.className = gearTab === 'gear' ? 'primary-btn' : 'btn';
       gBtn.style.flex = '1';
-      gBtn.textContent = `⚙️ Boat Gear (${UPGRADES.length})`;
+      gBtn.textContent = `⚙️ Gear (${UPGRADES.length})`;
       gBtn.onclick = () => { gearTab = 'gear'; renderDrawer(); };
+
+      const cBtn = document.createElement('button');
+      cBtn.className = gearTab === 'chum' ? 'primary-btn' : 'btn';
+      cBtn.style.flex = '1';
+      cBtn.textContent = `✨ Chum (${CHUM_TIERS.length})`;
+      cBtn.onclick = () => { gearTab = 'chum'; renderDrawer(); };
 
       const sBtn = document.createElement('button');
       sBtn.className = gearTab === 'skills' ? 'primary-btn' : 'btn';
       sBtn.style.flex = '1';
-      sBtn.textContent = `🌳 Skill Tree${availSP > 0 ? ` (⭐ ${availSP})` : ''}`;
+      sBtn.textContent = `🌳 Skills${availSP > 0 ? ` (⭐ ${availSP})` : ''}`;
       sBtn.onclick = () => { gearTab = 'skills'; renderDrawer(); };
 
       subTabs.appendChild(gBtn);
+      subTabs.appendChild(cBtn);
       subTabs.appendChild(sBtn);
       bodyEl.appendChild(subTabs);
 
@@ -1683,6 +1755,65 @@
             renderDrawer();
             saveState();
           };
+          bodyEl.appendChild(card);
+        }
+      } else if (gearTab === 'chum') {
+        const hint = document.createElement('div');
+        hint.className = 'card-sub';
+        hint.textContent = 'Equip higher-tier Chum and click the ocean water to lure rarer, Shiny, and Mutated fish!';
+        bodyEl.appendChild(hint);
+
+        for (const ch of CHUM_TIERS) {
+          const stock = ch.id === 'basic' ? Infinity : (state.chumStock[ch.id] || 0);
+          const isEq = state.activeChum === ch.id;
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.style.borderLeft = `3px solid ${ch.color}`;
+          card.innerHTML = `
+            <div class="card-sprite">
+              <div style="width:16px; height:16px; border-radius:50%; background:${ch.color}; box-shadow:0 0 10px ${ch.color};"></div>
+            </div>
+            <div class="card-info">
+              <div class="card-title">
+                <span style="color:${ch.color}">${ch.name}</span>
+                <span class="badge" style="color:${ch.color}">${ch.tierLabel}</span>
+                <span class="badge">${ch.id === 'basic' ? '∞' : `×${stock}`}</span>
+              </div>
+              <div class="card-sub">${ch.desc}</div>
+            </div>
+            <div class="btn-row">
+              ${isEq
+                ? `<button class="primary-btn" disabled>✓ Active</button>`
+                : (stock > 0 ? `<button class="btn js-equip">Equip</button>` : '')}
+              ${ch.packCost > 0
+                ? `<button class="${state.coins >= ch.packCost ? 'primary-btn' : 'btn'} js-buy-chum" ${state.coins < ch.packCost ? 'disabled' : ''}>+${ch.packQty} (🐚${ch.packCost})</button>`
+                : ''}
+            </div>
+          `;
+          const eqBtn = card.querySelector('.js-equip');
+          if (eqBtn) {
+            eqBtn.onclick = () => {
+              state.activeChum = ch.id;
+              AUDIO.playPlop();
+              updateChumPill();
+              renderDrawer();
+              saveState();
+            };
+          }
+          const buyBtn = card.querySelector('.js-buy-chum');
+          if (buyBtn) {
+            buyBtn.onclick = () => {
+              if (state.coins < ch.packCost) return;
+              state.coins -= ch.packCost;
+              state.chumStock[ch.id] = (state.chumStock[ch.id] || 0) + ch.packQty;
+              state.activeChum = ch.id;
+              AUDIO.playUpgrade();
+              updateHudNumbers();
+              updateChumPill();
+              renderDrawer();
+              saveState();
+            };
+          }
           bodyEl.appendChild(card);
         }
       } else {
@@ -2167,6 +2298,26 @@
     saveState();
   };
 
+  // Quick Chum Pill on Ocean Canvas: cycles through owned chums (or opens Chum Shop if only basic)
+  const chumPillBtn = document.getElementById('btn-chum-pill');
+  if (chumPillBtn) {
+    chumPillBtn.onclick = (e) => {
+      e.stopPropagation();
+      const owned = CHUM_TIERS.filter(c => c.id === 'basic' || (state.chumStock[c.id] || 0) > 0);
+      if (owned.length <= 1) {
+        gearTab = 'chum';
+        openPanel('upgrades');
+        return;
+      }
+      const curIdx = owned.findIndex(c => c.id === state.activeChum);
+      state.activeChum = owned[(curIdx + 1) % owned.length].id;
+      AUDIO.playPlop();
+      updateChumPill();
+      if (activePanel === 'upgrades' && gearTab === 'chum') renderDrawer();
+      saveState();
+    };
+  }
+
   // ---- Boot & Main Loop ----
   syncAudioBtn();
   syncMode();
@@ -2174,6 +2325,7 @@
   renderZones();
   syncTankActors();
   updateHudNumbers();
+  updateChumPill();
   refreshSailorOffers(false);
   checkOfflineProgress();
 

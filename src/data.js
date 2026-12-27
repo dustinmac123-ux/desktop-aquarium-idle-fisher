@@ -821,6 +821,104 @@ window.FISH_DATA = (() => {
     return MUTATIONS.find(m => m.id === id) || null;
   }
 
+  // 6 Color-Coded Chum Tiers (Free Breadcrumbs -> Divine Aether Nectar)
+  const CHUM_TIERS = [
+    {
+      id: 'basic',
+      name: 'Breadcrumbs',
+      tierLabel: 'Common',
+      color: '#ffe57f',
+      packCost: 0,
+      packQty: 0, // infinite
+      duration: 7,
+      radius: 230,
+      rarityBoost: 0,
+      divineBoost: 0,
+      shinyBonus: 0,
+      mutBonus: 0,
+      desc: 'Free unlimited crumbs. Gently lures nearby fish.'
+    },
+    {
+      id: 'uncommon',
+      name: 'Shrimp Pellets',
+      tierLabel: 'Uncommon',
+      color: '#5ee39a',
+      packCost: 25,
+      packQty: 5,
+      duration: 10,
+      radius: 275,
+      rarityBoost: 0.40,
+      divineBoost: 0.25,
+      shinyBonus: 0.02,
+      mutBonus: 0.03,
+      desc: '10s · +40% Uncommon/Rare spawn luck & wider pull.'
+    },
+    {
+      id: 'rare',
+      name: 'Biolume Paste',
+      tierLabel: 'Rare',
+      color: '#5cb8ff',
+      packCost: 75,
+      packQty: 5,
+      duration: 12,
+      radius: 320,
+      rarityBoost: 0.80,
+      divineBoost: 0.60,
+      shinyBonus: 0.06,
+      mutBonus: 0.06,
+      desc: '12s · +80% Rare/Epic luck & +6% Shiny ✨ chance.'
+    },
+    {
+      id: 'epic',
+      name: 'Mutagen Krill',
+      tierLabel: 'Epic',
+      color: '#c278ff',
+      packCost: 180,
+      packQty: 5,
+      duration: 14,
+      radius: 360,
+      rarityBoost: 1.25,
+      divineBoost: 1.10,
+      shinyBonus: 0.08,
+      mutBonus: 0.18,
+      desc: '14s · +125% Epic/Legendary luck & +18% Mutation 🧬 chance.'
+    },
+    {
+      id: 'legendary',
+      name: 'Gilded Caviar',
+      tierLabel: 'Legendary',
+      color: '#ffb347',
+      packCost: 420,
+      packQty: 5,
+      duration: 16,
+      radius: 410,
+      rarityBoost: 1.80,
+      divineBoost: 1.80,
+      shinyBonus: 0.14,
+      mutBonus: 0.14,
+      desc: '16s · +180% Legendary/Divine luck & +14% Shiny ✨ chance.'
+    },
+    {
+      id: 'divine',
+      name: 'Aether Nectar',
+      tierLabel: 'Divine',
+      color: '#ff70e0',
+      packCost: 950,
+      packQty: 5,
+      duration: 18,
+      radius: 460,
+      rarityBoost: 2.50,
+      divineBoost: 3.00,
+      shinyBonus: 0.22,
+      mutBonus: 0.25,
+      desc: '18s · +300% Divine luck, +22% Shiny ✨ & +25% Mutation 🧬!'
+    }
+  ];
+
+  function getChumById(id) {
+    return CHUM_TIERS.find(c => c.id === id) || CHUM_TIERS[0];
+  }
+
   // 4 Sequential Unlockable Aquarium Decor Tiers
   const DECOR_TIERS = [
     { tier: 1, name: 'Tier 1 · Coastal Reef',    color: '#5ee39a', unlockCost: 0,    desc: 'Cozy natural reef basics to welcome your first fish.' },
@@ -893,12 +991,14 @@ window.FISH_DATA = (() => {
     SKILL_BRANCHES,
     SKILLS,
     MUTATIONS,
+    CHUM_TIERS,
     DECOR_TIERS,
     DECORATIONS,
     TANK_THEMES,
     SAILORS,
     getSpeciesById,
     getMutationById,
+    getChumById,
     getUpgradeCost
   };
 })();

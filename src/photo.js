@@ -85,7 +85,21 @@ window.FISH_PHOTO = (() => {
     coelacanth:      { kind: 'fish',    c1: '#3d69b8', c2: '#172a54', acc: '#a8d5ff', spots: true },
     phantom_jelly:   { kind: 'jelly',   c1: '#a855f7', c2: '#3b1569', acc: '#ff70e0' },
     glass_leviathan: { kind: 'jelly',   c1: '#80ffe8', c2: '#1f6e80', acc: '#c480ff' },
-    cosmic_leviathan:{ kind: 'fish',    c1: '#e868d8', c2: '#33126e', acc: '#80ffe8', fins: 'flowing', spots: true }
+    cosmic_leviathan:{ kind: 'fish',    c1: '#e868d8', c2: '#33126e', acc: '#80ffe8', fins: 'flowing', spots: true },
+
+    // Bottom Dwellers (12)
+    hermit_crab:      { kind: 'crab',   c1: '#d98c54', c2: '#7a4520', acc: '#ff6b54' },
+    red_starfish:     { kind: 'jelly',  c1: '#e84848', c2: '#8c1c1c', acc: '#ffd166' },
+    sea_urchin:       { kind: 'puffer', c1: '#7c32b8', c2: '#2e0d4d', acc: '#ffe57f' },
+    sand_dollar:      { kind: 'nautilus',c1: '#d9c6a3',c2: '#7a684c', acc: '#ffe57f' },
+    blue_lobster:     { kind: 'shrimp', c1: '#2b78e4', c2: '#102b5e', acc: '#7cc8ff' },
+    brittle_star:     { kind: 'jelly',  c1: '#32d9c8', c2: '#125952', acc: '#ff70e0' },
+    spider_crab:      { kind: 'crab',   c1: '#e06444', c2: '#7a2614', acc: '#ffa68a' },
+    king_lobster:     { kind: 'shrimp', c1: '#d9388a', c2: '#5c1038', acc: '#ffd166' },
+    horseshoe_crab:   { kind: 'isopod', c1: '#6c8596', c2: '#2e3c47', acc: '#7cf5ff' },
+    yeti_crab:        { kind: 'crab',   c1: '#d8eeff', c2: '#7c94a8', acc: '#7cf5ff' },
+    abyssal_king_crab:{ kind: 'crab',   c1: '#423654', c2: '#181224', acc: '#ffb347' },
+    astral_starfish:  { kind: 'jelly',  c1: '#c252e8', c2: '#3b1066', acc: '#ffe878', rainbow: true }
   };
 
   function drawGlossyEye(ctx, x, y, r, irisColor = '#ffe57f') {

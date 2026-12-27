@@ -647,8 +647,98 @@ window.FISH_DATA = (() => {
       tankIncome: 680,
       glow: '#ff70e0',
       desc: 'A primordial spirit of the trench carrying entire nebulae on its fins.'
+    },
+
+    // ==================== BOTTOM DWELLERS (12 · Trap Exclusives & Seabed Life) ====================
+    {
+      id: 'hermit_crab', name: 'Cozy Hermit Crab', zone: 'shallows', rarity: 'common', bottomDweller: true,
+      baseValue: 16, minCm: 5, maxCm: 12, speed: 0.42, tankIncome: 2.0, glow: '#ff9e70',
+      desc: 'Carries a spiraled cottage on its back and peeks out shyly.'
+    },
+    {
+      id: 'red_starfish', name: 'Ruby Sea-Star', zone: 'shallows', rarity: 'common', bottomDweller: true,
+      baseValue: 18, minCm: 10, maxCm: 24, speed: 0.30, tankIncome: 2.2, glow: '#ff6b6b',
+      desc: 'Clings dramatically to glass walls with five velvety arms.'
+    },
+    {
+      id: 'sea_urchin', name: 'Pincushion Urchin', zone: 'shallows', rarity: 'common', bottomDweller: true,
+      baseValue: 20, minCm: 7, maxCm: 15, speed: 0.25, tankIncome: 2.4, glow: '#c278ff',
+      desc: 'Spiky violet pom-pom that wears tiny pebbles as hats.'
+    },
+    {
+      id: 'sand_dollar', name: 'Living Sand Dollar', zone: 'shallows', rarity: 'uncommon', bottomDweller: true,
+      baseValue: 38, minCm: 8, maxCm: 14, speed: 0.32, tankIncome: 4.5, glow: '#ffe57f',
+      desc: 'Literally worth its weight in sand dollars — etched with a five-petal star.'
+    },
+    {
+      id: 'blue_lobster', name: 'Sapphire Lobster', zone: 'shallows', rarity: 'rare', bottomDweller: true,
+      baseValue: 95, minCm: 25, maxCm: 52, speed: 0.55, tankIncome: 11, glow: '#5cb8ff',
+      desc: 'A one-in-two-million electric-blue reef crustacean.'
+    },
+    {
+      id: 'brittle_star', name: 'Neon Brittle-Star', zone: 'twilight', rarity: 'uncommon', bottomDweller: true,
+      baseValue: 72, minCm: 14, maxCm: 32, speed: 0.60, tankIncome: 8.2, glow: '#5effea',
+      desc: 'Slender glowing ribbons that dance across twilight silt.'
+    },
+    {
+      id: 'spider_crab', name: 'Long-Legged Spider Crab', zone: 'twilight', rarity: 'rare', bottomDweller: true,
+      baseValue: 165, minCm: 45, maxCm: 120, speed: 0.48, tankIncome: 19, glow: '#ff926b',
+      desc: 'Gentle stilt-walking giant with surprisingly polite manners.'
+    },
+    {
+      id: 'king_lobster', name: 'Royal Reef Lobster', zone: 'twilight', rarity: 'epic', bottomDweller: true,
+      baseValue: 340, minCm: 32, maxCm: 68, speed: 0.62, tankIncome: 38, glow: '#ff70c8',
+      desc: 'Draped in magenta and gold armor fit for an underwater court.'
+    },
+    {
+      id: 'horseshoe_crab', name: 'Ancient Horseshoe Crab', zone: 'midnight', rarity: 'rare', bottomDweller: true,
+      baseValue: 310, minCm: 30, maxCm: 58, speed: 0.44, tankIncome: 34, glow: '#7cf5ff',
+      desc: 'Unchanged for 450 million years and still vibing on the seabed.'
+    },
+    {
+      id: 'yeti_crab', name: 'Fluffy Yeti Crab', zone: 'midnight', rarity: 'epic', bottomDweller: true,
+      baseValue: 640, minCm: 14, maxCm: 28, speed: 0.52, tankIncome: 70, glow: '#e0f7ff',
+      desc: 'Waves fuzzy white mittens near warm hydrothermal vents.'
+    },
+    {
+      id: 'abyssal_king_crab', name: 'Obsidian King Crab', zone: 'hadal', rarity: 'legendary', bottomDweller: true,
+      baseValue: 2600, minCm: 65, maxCm: 145, speed: 0.50, tankIncome: 285, glow: '#ffb347',
+      desc: 'Crowned sovereign of the abyssal floor with molten-gold joints.'
+    },
+    {
+      id: 'astral_starfish', name: 'Celestial Sun-Star', zone: 'hadal', rarity: 'divine', bottomDweller: true,
+      baseValue: 5800, minCm: 40, maxCm: 95, speed: 0.46, tankIncome: 620, glow: '#ff70e0',
+      desc: 'A living fallen star that turns the ocean floor into a galaxy.'
     }
   ];
+
+  // 4 Purchasable Seabed Traps for Catching Bunches of Bottom Dwellers
+  const TRAP_TIERS = [
+    {
+      id: 'wicker', name: 'Wicker Crab Pot', color: '#5ee39a', cost: 120,
+      intervalSec: 32, minCatch: 2, maxCatch: 3, minRank: 1, maxRank: 3, shinyBonus: 0.02, mutBonus: 0.04,
+      desc: 'Catches 2–3 crabs, starfish & urchins every 32s (Common–Rare).'
+    },
+    {
+      id: 'iron', name: 'Iron Lobster Cage', color: '#5cb8ff', cost: 420,
+      intervalSec: 28, minCatch: 3, maxCatch: 4, minRank: 2, maxRank: 4, shinyBonus: 0.05, mutBonus: 0.08,
+      desc: 'Catches 3–4 lobsters & reef crawlers every 28s (Uncommon–Epic).'
+    },
+    {
+      id: 'bento', name: 'Deep-Sea Bento Trap', color: '#c278ff', cost: 1400,
+      intervalSec: 24, minCatch: 4, maxCatch: 5, minRank: 3, maxRank: 5, shinyBonus: 0.08, mutBonus: 0.14,
+      desc: 'Catches 4–5 deep crawlers every 24s (Rare–Legendary · +14% Mut!).'
+    },
+    {
+      id: 'abyssal_trap', name: 'Abyssal Biolume Cage', color: '#ff70e0', cost: 4500,
+      intervalSec: 20, minCatch: 5, maxCatch: 7, minRank: 4, maxRank: 6, shinyBonus: 0.16, mutBonus: 0.22,
+      desc: 'Catches 5–7 mythic seabed dwellers every 20s (Epic–Divine!).'
+    }
+  ];
+
+  function getTrapById(id) {
+    return TRAP_TIERS.find(t => t.id === id) || TRAP_TIERS[0];
+  }
 
   // 10 Unlockable Pixel-Art Boats with Unique Passive Bonuses
   const BOATS = [
@@ -1098,6 +1188,7 @@ window.FISH_DATA = (() => {
     SKILLS,
     MUTATIONS,
     CHUM_TIERS,
+    TRAP_TIERS,
     MOVE_DISCS,
     DECOR_TIERS,
     DECORATIONS,
@@ -1107,6 +1198,7 @@ window.FISH_DATA = (() => {
     getBoatById,
     getMutationById,
     getChumById,
+    getTrapById,
     getMoveDiscById,
     getUpgradeCost
   };

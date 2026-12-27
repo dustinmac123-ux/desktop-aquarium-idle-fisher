@@ -3,7 +3,7 @@
 // ============================================================================
 
 (() => {
-  const { ZONES, TIER_ORDER, RARITIES, SPECIES, BOATS, UPGRADE_GROUPS, UPGRADES, SKILL_BRANCHES, SKILLS, MUTATIONS, CHUM_TIERS, MOVE_DISCS, DECOR_TIERS, DECORATIONS, TANK_THEMES, SAILORS, getSpeciesById, getBoatById, getMutationById, getChumById, getUpgradeCost } = window.FISH_DATA;
+  const { ZONES, TIER_ORDER, RARITIES, SPECIES, BOATS, UPGRADE_GROUPS, UPGRADES, SKILL_BRANCHES, SKILLS, MUTATIONS, CHUM_TIERS, TRAP_TIERS, MOVE_DISCS, DECOR_TIERS, DECORATIONS, TANK_THEMES, SAILORS, getSpeciesById, getBoatById, getMutationById, getChumById, getTrapById, getUpgradeCost } = window.FISH_DATA;
   const SPRITES = window.SPRITES;
   const AUDIO = window.COZY_AUDIO;
 
@@ -37,6 +37,7 @@
       activeTheme: 'sand',
       ownedBoats: ['trawler'],
       activeBoat: 'trawler',
+      traps: [],         // Up to 6 deployed seabed traps: { uid, tierId, xNorm, readyAt }
       decorTierUnlocked: 1,
       activeChum: 'basic',
       chumStock: {},     // chumId -> remaining uses (basic is infinite)
@@ -71,6 +72,7 @@
       if (!merged.trStock || typeof merged.trStock !== 'object') merged.trStock = {};
       if (!Array.isArray(merged.ownedBoats) || merged.ownedBoats.length === 0) merged.ownedBoats = ['trawler'];
       if (!merged.activeBoat) merged.activeBoat = 'trawler';
+      if (!Array.isArray(merged.traps)) merged.traps = [];
       return merged;
     } catch {
       return defaultState();
@@ -605,13 +607,94 @@
     pill.style.borderColor = ch.color;
   }
 
-  // Click ocean to drop equipped tiered chum sparkle (with cooldown timer)
-  oceanCanvas.addEventListener('click', (e) => {
-    if (chumCooldown > 0) return;
+  // ---- Seabed Trap Hauling (Crabs, Lobsters, Starfish, Urchins, etc.) ----
+  const MAX_TRAPS = 6;
 
+  function rollBottomDwellerForTrap(trapTier) {
+    const pool = SPECIES.filter(s => {
+      if (!s.bottomDweller && s.id !== 'moon_crab' && s.id !== 'giant_isopod' && s.id !== 'glass_shrimp') return false;
+      const rank = getTier(s.rarity).rank;
+      return rank >= trapTier.minRank && rank <= trapTier.maxRank;
+    });
+    const list = pool.length ? pool : SPECIES.filter(s => s.bottomDweller);
+    // Slightly weight rarer creatures lower than common ones
+    let totalW = 0;
+    const weighted = list.map(sp => {
+      const w = Math.max(1.5, getTier(sp.rarity).weight);
+      totalW += w;
+      return { sp, w };
+    });
+    let r = Math.random() * totalW;
+    for (const item of weighted) {
+      r -= item.w;
+      if (r <= 0) return item.sp;
+    }
+    return list[0];
+  }
+
+  function collectTrap(trap) {
+    const tier = getTrapById(trap.tierId);
+    const count = tier.minCatch + Math.floor(Math.random() * (tier.maxCatch - tier.minCatch + 1));
+    const bCap = getBucketCapacity();
+    const caughtNames = [];
+    let bestRarity = 'common';
+    let bestRank = 0;
+
+    for (let i = 0; i < count; i++) {
+      const sp = rollBottomDwellerForTrap(tier);
+      const shiny = Math.random() < (getShinyChance() + tier.shinyBonus);
+      const mut = Math.random() < (getMutationChance() + tier.mutBonus) ? rollRandomMutation() : null;
+      const fish = createFishInstance(sp.id, { shiny, mutation: mut });
+      recordDiscovery(fish);
+      state.totalCaught++;
+      if (state.bucket.length < bCap) state.bucket.unshift(fish);
+      else state.coins += getSellValue(fish);
+      caughtNames.push(sp.name);
+      const rk = getTier(sp.rarity).rank;
+      if (rk > bestRank) { bestRank = rk; bestRarity = sp.rarity; }
+    }
+
+    trap.readyAt = Date.now() + tier.intervalSec * 1000;
+    AUDIO.playCatch(bestRarity, bestRank >= 5);
+    showInfoToast(
+      `🪤 <strong style="color:${tier.color}">${tier.name}</strong> hauled <strong>${count} bottom dwellers</strong>! (${caughtNames.slice(0, 2).join(', ')}${count > 2 ? '…' : ''})`,
+      tier.color
+    );
+    updateHudNumbers();
+    saveState();
+    return count;
+  }
+
+  // Click ocean to collect a ready seabed trap OR drop equipped tiered chum sparkle
+  oceanCanvas.addEventListener('click', (e) => {
     const rect = oceanCanvas.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
+
+    // 1. Check if clicking a ready seabed trap first!
+    const now = Date.now();
+    for (const tr of state.traps) {
+      if (now < tr.readyAt) continue;
+      const tx = tr.xNorm * oceanW;
+      const ty = oceanH - 18;
+      if (Math.hypot(x - tx, y - ty) < 28) {
+        collectTrap(tr);
+        for (let k = 0; k < 10; k++) {
+          oceanParticles.push({
+            x: tx, y: ty,
+            vx: (Math.random() - 0.5) * 60,
+            vy: -20 - Math.random() * 45,
+            life: 0.75 + Math.random() * 0.4,
+            color: getTrapById(tr.tierId).color,
+            size: 3
+          });
+        }
+        if (activePanel === 'upgrades' || activePanel === 'bucket' || activePanel === 'guide') renderDrawer();
+        return;
+      }
+    }
+
+    if (chumCooldown > 0) return;
     const waterTop = oceanH * 0.28;
     const dropY = Math.max(waterTop + 12, Math.min(oceanH - 20, y));
 
@@ -1517,6 +1600,58 @@
       oceanCtx.fillRect(wx, wy, 8, 3);
     }
 
+    // Seabed strip + Deployed Bottom-Dweller Traps!
+    const bedY = oceanH - 12;
+    oceanCtx.fillStyle = 'rgba(20, 32, 46, 0.78)';
+    oceanCtx.fillRect(0, bedY, oceanW, 12);
+    const nowMs = Date.now();
+    for (const tr of state.traps) {
+      const tier = getTrapById(tr.tierId);
+      const tx = Math.round(tr.xNorm * oceanW);
+      const ty = bedY - 4;
+      const ready = nowMs >= tr.readyAt;
+
+      // Thin buoy line up toward surface
+      oceanCtx.save();
+      oceanCtx.strokeStyle = 'rgba(200, 225, 240, 0.25)';
+      oceanCtx.lineWidth = 1;
+      oceanCtx.beginPath();
+      oceanCtx.moveTo(tx, ty - 6);
+      oceanCtx.lineTo(tx, waterTop + 2);
+      oceanCtx.stroke();
+      // Little floating buoy on the waves
+      oceanCtx.fillStyle = ready ? '#ffe57f' : tier.color;
+      oceanCtx.fillRect(tx - 2, waterTop - 2, 4, 4);
+
+      // Pixel cage on the ocean floor
+      if (ready) {
+        oceanCtx.globalAlpha = 0.35 + Math.sin(simTime * 6) * 0.15;
+        oceanCtx.fillStyle = tier.color;
+        oceanCtx.beginPath();
+        oceanCtx.arc(tx, ty, 15, 0, Math.PI * 2);
+        oceanCtx.fill();
+        oceanCtx.globalAlpha = 1;
+      }
+      oceanCtx.fillStyle = '#2d3748';
+      oceanCtx.fillRect(tx - 10, ty - 6, 20, 12);
+      oceanCtx.strokeStyle = ready ? '#ffe57f' : tier.color;
+      oceanCtx.lineWidth = 1.5;
+      oceanCtx.strokeRect(tx - 10, ty - 6, 20, 12);
+      // Cage bars
+      oceanCtx.fillStyle = tier.color;
+      oceanCtx.fillRect(tx - 4, ty - 6, 2, 12);
+      oceanCtx.fillRect(tx + 2, ty - 6, 2, 12);
+
+      if (ready) {
+        const bob = Math.round(Math.sin(simTime * 7) * 2.5);
+        oceanCtx.fillStyle = '#ffe57f';
+        oceanCtx.font = 'bold 11px monospace';
+        oceanCtx.textAlign = 'center';
+        oceanCtx.fillText('!', tx, ty - 11 + bob);
+      }
+      oceanCtx.restore();
+    }
+
     // Particles
     for (const p of oceanParticles) {
       oceanCtx.fillStyle = p.color;
@@ -2264,11 +2399,11 @@
         ? '⚙️ Boat & Gear Upgrades'
         : gearTab === 'boats'
           ? `🚤 Shipyard (${state.ownedBoats.length}/${BOATS.length} Boats)`
-          : gearTab === 'chum'
-            ? '✨ Tiered Chum Bait Shop'
+          : gearTab === 'traps'
+            ? `🪤 Seabed Traps (${state.traps.length}/${MAX_TRAPS})`
             : `🌳 Skill Tree (⭐ ${availSP} SP)`;
 
-      // Sub-tab switcher: Boat Gear | Boats (10) | Chum | Skills
+      // Sub-tab switcher: Gear | Boats | Traps | Skills
       const subTabs = document.createElement('div');
       subTabs.className = 'btn-row';
       subTabs.style.marginBottom = '2px';
@@ -2282,14 +2417,15 @@
       const bBtn = document.createElement('button');
       bBtn.className = gearTab === 'boats' ? 'primary-btn' : 'btn';
       bBtn.style.flex = '1';
-      bBtn.textContent = `🚤 Boats (${BOATS.length})`;
+      bBtn.textContent = `🚤 Boats`;
       bBtn.onclick = () => { gearTab = 'boats'; renderDrawer(); };
 
-      const cBtn = document.createElement('button');
-      cBtn.className = gearTab === 'chum' ? 'primary-btn' : 'btn';
-      cBtn.style.flex = '1';
-      cBtn.textContent = `✨ Chum`;
-      cBtn.onclick = () => { gearTab = 'chum'; renderDrawer(); };
+      const tReadyCount = state.traps.filter(t => Date.now() >= t.readyAt).length;
+      const tBtn = document.createElement('button');
+      tBtn.className = gearTab === 'traps' ? 'primary-btn' : 'btn';
+      tBtn.style.flex = '1';
+      tBtn.textContent = `🪤 Traps${tReadyCount > 0 ? ` (${tReadyCount}!)` : ''}`;
+      tBtn.onclick = () => { gearTab = 'traps'; renderDrawer(); };
 
       const sBtn = document.createElement('button');
       sBtn.className = gearTab === 'skills' ? 'primary-btn' : 'btn';
@@ -2299,11 +2435,106 @@
 
       subTabs.appendChild(gBtn);
       subTabs.appendChild(bBtn);
-      subTabs.appendChild(cBtn);
+      subTabs.appendChild(tBtn);
       subTabs.appendChild(sBtn);
       bodyEl.appendChild(subTabs);
 
-      if (gearTab === 'boats') {
+      if (gearTab === 'traps') {
+        const readyTraps = state.traps.filter(t => Date.now() >= t.readyAt);
+        if (readyTraps.length > 0) {
+          const colAll = document.createElement('button');
+          colAll.className = 'primary-btn';
+          colAll.textContent = `🪤 Collect All (${readyTraps.length})`;
+          colAll.onclick = () => {
+            readyTraps.forEach(tr => collectTrap(tr));
+            renderDrawer();
+          };
+          actionsEl.appendChild(colAll);
+        }
+
+        const hint = document.createElement('div');
+        hint.className = 'card-sub';
+        hint.textContent = 'Deploy up to 6 seabed traps to haul bunches of crabs, lobsters, starfish, urchins & deep-sea crawlers! Click glowing traps on the ocean floor or collect here.';
+        bodyEl.appendChild(hint);
+
+        // Deployed Traps List
+        if (state.traps.length > 0) {
+          const dLbl = document.createElement('div');
+          dLbl.className = 'section-label';
+          dLbl.textContent = `Deployed on Seabed (${state.traps.length}/${MAX_TRAPS})`;
+          bodyEl.appendChild(dLbl);
+
+          const now = Date.now();
+          state.traps.forEach((tr, idx) => {
+            const tier = getTrapById(tr.tierId);
+            const remSec = Math.max(0, Math.ceil((tr.readyAt - now) / 1000));
+            const ready = remSec <= 0;
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.style.borderLeft = `3px solid ${tier.color}`;
+            card.innerHTML = `
+              <div class="card-info">
+                <div class="card-title" style="color:${tier.color}">${tier.name} ${ready ? '<span class="badge" style="color:#ffe57f">READY!</span>' : `<span class="badge">${remSec}s</span>`}</div>
+                <div class="card-sub">Hauls ${tier.minCatch}–${tier.maxCatch} bottom dwellers per check</div>
+              </div>
+              <div class="btn-row">
+                ${ready ? `<button class="primary-btn js-col-tr">🪤 Haul</button>` : ''}
+                <button class="btn js-rem-tr" title="Scrap trap (50% refund)">✕</button>
+              </div>
+            `;
+            const colBtn = card.querySelector('.js-col-tr');
+            if (colBtn) colBtn.onclick = () => { collectTrap(tr); renderDrawer(); };
+            card.querySelector('.js-rem-tr').onclick = () => {
+              state.traps.splice(idx, 1);
+              state.coins += Math.floor(tier.cost * 0.5);
+              updateHudNumbers();
+              renderDrawer();
+              saveState();
+            };
+            bodyEl.appendChild(card);
+          });
+        }
+
+        // Buy New Traps Catalog
+        const shopLbl = document.createElement('div');
+        shopLbl.className = 'section-label';
+        shopLbl.textContent = 'Buy Seabed Traps';
+        bodyEl.appendChild(shopLbl);
+
+        for (const t of TRAP_TIERS) {
+          const full = state.traps.length >= MAX_TRAPS;
+          const canBuy = !full && state.coins >= t.cost;
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.style.borderLeft = `3px solid ${t.color}`;
+          card.innerHTML = `
+            <div class="card-info">
+              <div class="card-title" style="color:${t.color}">🪤 ${t.name}</div>
+              <div class="card-sub">${t.desc}</div>
+            </div>
+            <button class="${canBuy ? 'primary-btn' : 'btn'} js-buy-tr" ${canBuy ? '' : 'disabled'}>
+              ${full ? 'Max (6/6)' : `🐚 ${t.cost.toLocaleString()}`}
+            </button>
+          `;
+          card.querySelector('.js-buy-tr').onclick = () => {
+            if (!canBuy) return;
+            state.coins -= t.cost;
+            // Spread traps neatly across ocean floor
+            const slotX = 0.14 + (state.traps.length / MAX_TRAPS) * 0.72 + (Math.random() - 0.5) * 0.04;
+            state.traps.push({
+              uid: 'tr_' + Math.random().toString(36).slice(2, 8),
+              tierId: t.id,
+              xNorm: Math.max(0.10, Math.min(0.90, slotX)),
+              readyAt: Date.now() + t.intervalSec * 1000
+            });
+            AUDIO.playUpgrade();
+            updateHudNumbers();
+            renderDrawer();
+            saveState();
+          };
+          bodyEl.appendChild(card);
+        }
+      } else if (gearTab === 'boats') {
         const hint = document.createElement('div');
         hint.className = 'card-sub';
         hint.textContent = 'Unlock & equip 10 unique pixel-art vessels! Each boat changes your trawler on the waves and grants permanent passive bonuses.';
@@ -3007,6 +3238,9 @@
   setInterval(saveState, 5000);
   setInterval(() => {
     if (activePanel === 'breed' && state.eggs && state.eggs.length > 0) {
+      renderDrawer();
+    }
+    if (activePanel === 'upgrades' && gearTab === 'traps' && state.traps && state.traps.length > 0) {
       renderDrawer();
     }
   }, 1000);

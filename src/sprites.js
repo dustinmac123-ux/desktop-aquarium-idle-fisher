@@ -1015,6 +1015,244 @@ window.SPRITES = (() => {
         '.ccabbbgbbgbbba.',
         '.c...aaaaaaaa...'
       ]
+    },
+
+    // --- 12 BOTTOM DWELLERS (Crabs, Lobsters, Starfish, Urchins, etc.) ---
+    hermit_crab: {
+      pal: { a: '#7a4b2b', b: '#c4834b', c: '#f2d0a4', r: '#ff6b54', e: '#1c1414' },
+      f0: [
+        '...bbbb.....',
+        '..bbccbb....',
+        '.abbcbbbrr..',
+        'aabbbbbrebr.',
+        '.aaaaaar.r..',
+        '.......r..r.'
+      ],
+      f1: [
+        '...bbbb.....',
+        '..bbccbb....',
+        '.abbcbbbrr..',
+        'aabbbbbrebr.',
+        '.aaaaa.r.r..',
+        '........r.r.'
+      ]
+    },
+    red_starfish: {
+      pal: { a: '#9e2424', b: '#e84848', c: '#ff9696', g: '#ffd166' },
+      f0: [
+        '.....bb.....',
+        '....bccb....',
+        'bb.bbggbb.bb',
+        '.bbbbccbbbb.',
+        '...bbbbbb...',
+        '..bb....bb..',
+        '.a........a.'
+      ],
+      f1: [
+        '.....bb.....',
+        '....bccb....',
+        '.b.bbggbb.b.',
+        'bbbbbccbbbbb',
+        '...bbbbbb...',
+        '..bb....bb..',
+        '..a......a..'
+      ]
+    },
+    sea_urchin: {
+      pal: { a: '#3b1659', b: '#7c32b8', c: '#c278ff', g: '#ffe57f' },
+      f0: [
+        '.c..c..c..c.',
+        '..c.bbbb.c..',
+        'c.bbgbbgbb.c',
+        '..bbbbbbbb..',
+        'c.abbbbbba.c',
+        '..c.aaaa.c..',
+        '.c..c..c..c.'
+      ],
+      f1: [
+        '..c..c..c...',
+        '.c..bbbb..c.',
+        'c.bbgbbgbb.c',
+        '..bbbbbbbb..',
+        'c.abbbbbba.c',
+        '.c..aaaa..c.',
+        '..c..c..c...'
+      ]
+    },
+    sand_dollar: {
+      pal: { a: '#8c7a5e', b: '#d4c2a1', c: '#fff5e0', g: '#ffe57f' },
+      f0: [
+        '...bbbbbb...',
+        '.bbccggccbb.',
+        'bbcgbbbbgcbb',
+        'bbcbbggbbcbb',
+        'bbcgbbbbgcbb',
+        '.bbccccccbb.',
+        '...aaaaaa...'
+      ],
+      f1: [
+        '...bbbbbb...',
+        '.bbccggccbb.',
+        'bbcbbggbbcbb',
+        'bbcgbbbbgcbb',
+        'bbcbbggbbcbb',
+        '.bbccccccbb.',
+        '...aaaaaa...'
+      ]
+    },
+    blue_lobster: {
+      pal: { a: '#163b7a', b: '#2b78e4', c: '#7cc8ff', g: '#ffe57f', e: '#0a1429' },
+      f0: [
+        '..........cc.',
+        '..aaabbbbccbb',
+        'aaabbbcccbbeb',
+        '..aaabbbbccbb',
+        '....a.a.a..cc'
+      ],
+      f1: [
+        '.........cc..',
+        '.aaaabbbbccbb',
+        '..abbbcccbbeb',
+        '.aaaabbbbccbb',
+        '...a.a.a..cc.'
+      ]
+    },
+    brittle_star: {
+      pal: { a: '#166e66', b: '#32d9c8', c: '#a8fff6', g: '#ff70e0' },
+      f0: [
+        'c....c....c',
+        '.b...b...b.',
+        '..bbgggbb..',
+        'c.bbcccbb.c',
+        '..bb...bb..',
+        '.b.......b.',
+        'c.........c'
+      ],
+      f1: [
+        '.c...c...c.',
+        '..b..b..b..',
+        'c.bbgggbb.c',
+        '..bbcccbb..',
+        '..bb...bb..',
+        '.b.......b.',
+        '.c.......c.'
+      ]
+    },
+    spider_crab: {
+      pal: { a: '#8c331f', b: '#e06444', c: '#ffa68a', e: '#1c1010' },
+      f0: [
+        '....bbbb....',
+        '...bbccbb...',
+        '..bbebbebb..',
+        '.a.bbbbbb.a.',
+        'a..a....a..a',
+        'a.a......a.a',
+        'a..........a'
+      ],
+      f1: [
+        '....bbbb....',
+        '...bbccbb...',
+        '..bbebbebb..',
+        '.a.bbbbbb.a.',
+        'a.a......a.a',
+        'a..a....a..a',
+        '.a........a.'
+      ]
+    },
+    king_lobster: {
+      pal: { a: '#6e1645', b: '#d9388a', c: '#ff96d5', g: '#ffd166', e: '#1a0814' },
+      f0: [
+        '.........gg..',
+        '..aaabbbbggb.',
+        'aaabbbcccbbeb',
+        '..aaabbbbggb.',
+        '....g.g.g..gg'
+      ],
+      f1: [
+        '........gg...',
+        '.aaaabbbbggb.',
+        '..abbbcccbbeb',
+        '.aaaabbbbggb.',
+        '...g.g.g..gg.'
+      ]
+    },
+    horseshoe_crab: {
+      pal: { a: '#3d4f5c', b: '#6c8596', c: '#a8c2d4', g: '#7cf5ff', e: '#101820' },
+      f0: [
+        '.....bbbbbb..',
+        '....bbccccbb.',
+        'aaaabbbgbbebb',
+        '....bbccccbb.',
+        '.....aaaaaa..'
+      ],
+      f1: [
+        '.....bbbbbb..',
+        '....bbccccbb.',
+        '.aaabbbgbbebb',
+        '....bbccccbb.',
+        '.....aaaaaa..'
+      ]
+    },
+    yeti_crab: {
+      pal: { a: '#9fb8cc', b: '#d8eeff', c: '#ffffff', g: '#7cf5ff', e: '#1a2433' },
+      f0: [
+        'cc........cc',
+        'ccc.bbbb.ccc',
+        '.ccbbccbbcc.',
+        '..bbebbebb..',
+        '..bbbbbbbb..',
+        '.a.a....a.a.'
+      ],
+      f1: [
+        '.cc......cc.',
+        'ccc.bbbb.ccc',
+        '.ccbbccbbcc.',
+        '..bbebbebb..',
+        '..bbbbbbbb..',
+        'a..a....a..a'
+      ]
+    },
+    abyssal_king_crab: {
+      pal: { a: '#1c1824', b: '#3d334d', c: '#7a6894', g: '#ffb347', e: '#ff5252' },
+      f0: [
+        'g..g.gg.g..g',
+        'gg.bbbbbb.gg',
+        '.gbbgbbgbbg.',
+        '.bbebbbbebb.',
+        '..bbbbbbbb..',
+        '.g.a....a.g.',
+        'a..g....g..a'
+      ],
+      f1: [
+        '.g.g.gg.g.g.',
+        'gg.bbbbbb.gg',
+        '.gbbgbbgbbg.',
+        '.bbebbbbebb.',
+        '..bbbbbbbb..',
+        'g..a....a..g',
+        '.a.g....g.a.'
+      ]
+    },
+    astral_starfish: {
+      pal: { a: '#4a1578', b: '#c252e8', c: '#ff96eb', g: '#ffe878', s: '#80ffe8' },
+      f0: [
+        '.....gg.....',
+        '....bccb....',
+        'gs.bbggbb.sg',
+        '.bbbbssbbbb.',
+        '...bbbbbb...',
+        '..bb....bb..',
+        '.g........g.'
+      ],
+      f1: [
+        '.....gg.....',
+        '....bccb....',
+        '.g.bbggbb.g.',
+        'sbbbbssbbbbs',
+        '...bbbbbb...',
+        '..bb....bb..',
+        '..g......g..'
+      ]
     }
   };
 

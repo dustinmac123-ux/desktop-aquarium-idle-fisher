@@ -13,8 +13,8 @@ A charming, minimalist **bottom-of-screen desktop companion game** built in pure
 - **Full Aquarium Toggle (`⤢`)**: Expand to full-window height anytime.
 - **Idle + Cozy Active Play**: Your boat automatically trolls and catches fish (with offline progress while you're away), or click the water to drop **tiered glowing chum** (with a balanced cooldown timer, live duration ring, and natural fish drift).
 
-### 🐟 48 Pixel-Art Deep-Sea Species & 7 Color-Coded Tiers
-Explore 4 unlockable ocean depth zones (**Sunlit Shallows**, **Twilight Drift**, **Midnight Abyss**, and **Hadal Trench**) across 7 color-coded rarity tiers:
+### 🐟 60 Pixel-Art Deep-Sea Species & Bottom Dwellers across 7 Tiers
+Explore 4 unlockable ocean depth zones (**Sunlit Shallows**, **Twilight Drift**, **Midnight Abyss**, and **Hadal Trench**) plus **12 Seabed Bottom Dwellers** (*Hermit Crab, Ruby Sea-Star, Pincushion Urchin, Living Sand Dollar, Sapphire Lobster, Neon Brittle-Star, Spider Crab, Royal Reef Lobster, Horseshoe Crab, Fluffy Yeti Crab, Obsidian King Crab,* and *Celestial Sun-Star*) across 7 color-coded rarity tiers:
 - **Trash** (Gray) — *Soggy Boot, Barnacle Tin Can, Cracked Compass, Clockwork Cog...*
 - **Common** (Silver) — *Lantern Anchovy, Bubble Puffer, Glass Shrimp, Cozy Blobfish, Giant Isopod...*
 - **Uncommon** (Green) — *Moon Crab, Barreleye, Dumbo Octopus, Lantern Angler, Abyssal Axolotl...*
@@ -51,16 +51,20 @@ Caught and bred fish have a chance to roll one of **16 mutations** — *Biolumin
 - **Grab & Hold Fish**: Click and hold any fish swimming in your Aquarium to pick it up, watch it wiggle with sparkles, and gently release it with glide momentum.
 - **High-Def Inspector & Old Fisherman Scale Polaroid (`📸` / `P`)**: Holding a fish opens an enlarged HD close-up card where you can snap a downloadable **Polaroid PNG** of a weathered old fisherman proudly standing next to your catch hanging from an accurate brass dock scale!
 
-### ⚙️ 9 Boat Upgrades & 3-Branch Skill Tree (`⚙️ Gear`)
-- Upgrade **Trawl Net, Depth Winch, Boat Engine, Biolume Lure, Aquarium Size, Ice Hold, Fish Market, Warm Incubator,** and **Battle Dojo**.
-- Spend earned **Skill Points (`⭐ SP`)** across 12 nodes in **🎣 Master Trawler**, **🐠 Tank Alchemist**, and **⚔️ Abyssal Trainer** (with free **↺ Respec** anytime).
+### ⚙️ Grouped Gear Upgrades, 10 Unlockable Boats, Seabed Traps & Skill Tree (`⚙️ Gear`)
+- **Grouped Upgrades**: Organized cleanly into **🚤 Boat** (*Boat Engine, Ice Hold, Fish Market*), **🎣 Line & Tackle** (*Trawl Net, Depth Winch, Biolume Lure*), and **🐠 Fish & Tank** (*Aquarium Size, Warm Incubator, Battle Dojo*).
+- **🚤 10 Unlockable Pixel-Art Boats**: From your starter *Cozy Trawler* to *Bamboo Sampan, Lobster Skiff, Brass Steamboat, Viking Longship, Research Sub, Pirate Galleon, Biolume Catamaran, Phantom Galleon,* and *Aether Star-Cruiser* — each with unique visuals and permanent passive bonuses.
+- **🪤 4 Seabed Trap Tiers**: Deploy up to 6 timed cages (*Wicker Crab Pot, Iron Lobster Cage, Deep-Sea Bento Trap, Abyssal Biolume Cage*) on the ocean floor with live progress bars to randomly haul bunches of bottom dwellers sharing all fish properties (weight, Trophy ★, Shiny ✨, 16 Mutations, Breeding, Battles, Chumming & Photos!).
+- **🔴 Random Blood Tide Frenzy Events**: Watch for random crimson-sky Blood Moon events where your net widens and continually hauls fish nonstop for ~20 seconds!
+- **🌳 3-Branch Skill Tree**: Spend earned **Skill Points (`⭐ SP`)** across 12 nodes in **🎣 Master Trawler**, **🐠 Tank Alchemist**, and **⚔️ Abyssal Trainer** (with free **↺ Respec** anytime).
 
 ### 🍾 Bottle Mail Friend Trades & Wandering Sailors (`🍾 Trade`)
 - **Bottle Mail Codes**: Pack any fish from your bucket into a copyable, checksummed `FISH-...` code (preserving species, weight, shiny, trophy, mutation, and your Captain Name) to send to a friend!
 - **Wandering Sailor Pen-Pals**: Rotating NPC trade offers for solo players.
 
-### 🪣 Smart Bucket Management & Cozy Web Audio
+### 🪣 Smart Bucket Management, Fish-to-Chum Grinding & Cozy Web Audio
 - Dedicated **Bucket / Tank** sub-tabs with **1-click `⇄ Swap`** even when your tank is full.
+- **🥩 Fish-to-Chum Grinder**: Turn any catch in your Bucket into tiered Chum — rarer, Shiny ✨, Mutated 🧬, and Trophy ★ fish craft higher-tier and more scoops!
 - Sort your Bucket by **Recent, Name, Rarity, ⚔️ Strength, ⚖️ Weight, ✨ Shiny,** or **🧬 Mutated** (`↑`/`↓`).
 - Built-in pure Web Audio synthesizer (`🔇`/`🔊`) — zero external audio files required.
 

@@ -1648,6 +1648,15 @@
         oceanCtx.font = 'bold 11px monospace';
         oceanCtx.textAlign = 'center';
         oceanCtx.fillText('!', tx, ty - 11 + bob);
+      } else {
+        // Live mini countdown progress bar right above each seabed trap
+        const remMs = Math.max(0, tr.readyAt - nowMs);
+        const totalMs = tier.intervalSec * 1000;
+        const pct = Math.max(0, Math.min(1, 1 - remMs / totalMs));
+        oceanCtx.fillStyle = 'rgba(5, 12, 24, 0.75)';
+        oceanCtx.fillRect(tx - 12, ty - 13, 24, 4);
+        oceanCtx.fillStyle = tier.color;
+        oceanCtx.fillRect(tx - 12, ty - 13, Math.round(24 * pct), 4);
       }
       oceanCtx.restore();
     }

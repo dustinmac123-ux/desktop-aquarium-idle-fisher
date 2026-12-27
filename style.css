@@ -1013,6 +1013,79 @@ body.mode-full .app-shell {
   color: var(--accent-warm);
 }
 
+/* ==================== HD Held Fish Card & Trophy Photo Modal ==================== */
+.held-fish-card {
+  position: absolute;
+  top: 28px;
+  left: 10px;
+  z-index: 12;
+  width: 174px;
+  background: rgba(7, 16, 30, 0.94);
+  border: 1px solid rgba(118, 186, 232, 0.42);
+  border-radius: 10px;
+  padding: 8px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.held-fish-card.hidden {
+  display: none;
+}
+
+.held-card-top {
+  position: relative;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.held-card-top canvas {
+  width: 100%;
+  height: 92px;
+}
+
+.held-close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 1px 5px;
+  font-size: 10px;
+  background: rgba(5, 11, 20, 0.78);
+}
+
+.held-fish-meta {
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.photo-modal-card {
+  max-width: 520px;
+  padding: 16px;
+}
+
+.photo-flash-wrap {
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.75);
+}
+
+.photo-flash-wrap canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.photo-flash-wrap.flash {
+  animation: cameraFlash 0.45s ease-out;
+}
+
+@keyframes cameraFlash {
+  0%   { filter: brightness(3.2); }
+  100% { filter: brightness(1); }
+}
+
 .btn, .primary-btn {
   padding: 5px 10px;
   border-radius: 6px;

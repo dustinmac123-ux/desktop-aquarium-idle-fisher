@@ -77,7 +77,17 @@
         <canvas id="tank-canvas"></canvas>
         <div class="pane-tag tank-tag">
           <span>Personal Aquarium</span>
-          <span id="ui-tank-hint" class="pane-hint">Grab fish or drag decor</span>
+          <span id="ui-tank-hint" class="pane-hint">Grab fish to inspect &amp; photo 📸</span>
+        </div>
+
+        <!-- High-Def Held Fish Inspection Card -->
+        <div id="held-fish-card" class="held-fish-card hidden">
+          <div class="held-card-top">
+            <canvas id="hd-fish-canvas" width="150" height="96"></canvas>
+            <button id="held-card-close" class="icon-btn held-close" title="Close">✕</button>
+          </div>
+          <div id="held-fish-meta" class="held-fish-meta"></div>
+          <button id="btn-snap-photo" class="primary-btn" style="width:100%">📸 Take Dock Photo (P)</button>
         </div>
       </section>
     </main>
@@ -102,12 +112,26 @@
     </div>
   </div>
 
+  <!-- Trophy Dock Photo Polaroid Modal -->
+  <div id="photo-modal" class="modal hidden">
+    <div class="modal-card photo-modal-card">
+      <div class="photo-flash-wrap">
+        <canvas id="trophy-photo-canvas" width="480" height="390"></canvas>
+      </div>
+      <div class="btn-row" style="justify-content:center; margin-top:12px;">
+        <button id="btn-download-photo" class="primary-btn">💾 Save Polaroid PNG</button>
+        <button id="btn-close-photo" class="btn">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Floating Hover Tooltip for Swimming Fish -->
   <div id="fish-tooltip" class="fish-tooltip hidden"></div>
 
   <script src="src/data.js"></script>
   <script src="src/sprites.js"></script>
   <script src="src/audio.js"></script>
+  <script src="src/photo.js"></script>
   <script src="src/battle.js"></script>
   <script src="src/breeding.js"></script>
   <script src="src/game.js"></script>

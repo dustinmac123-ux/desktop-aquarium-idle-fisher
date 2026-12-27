@@ -628,7 +628,78 @@
   // Grab & hold fish OR drag decorations in aquarium!
   let draggingDecor = null;
   let grabbedTankFish = null;
+  let inspectedTankFish = null; // Real fish object currently shown in HD preview card
   let lastGrabX = 0, lastGrabY = 0, grabVelX = 0, grabVelY = 0;
+
+  const heldCardEl = document.getElementById('held-fish-card');
+  const hdFishCanvas = document.getElementById('hd-fish-canvas');
+  const heldMetaEl = document.getElementById('held-fish-meta');
+  const photoModalEl = document.getElementById('photo-modal');
+  const trophyPhotoCanvas = document.getElementById('trophy-photo-canvas');
+
+  function showHeldFishCard(fishObj) {
+    if (!heldCardEl || !fishObj) return;
+    inspectedTankFish = fishObj;
+    const sp = getSpeciesById(fishObj.speciesId);
+    if (!sp) return;
+    const rar = getTier(sp.rarity);
+    const mut = getMutationById(fishObj.mutation);
+    heldCardEl.style.borderColor = mut ? mut.color : (fishObj.shiny ? '#ffe57f' : rar.color);
+    if (window.FISH_PHOTO) window.FISH_PHOTO.renderHdFish(hdFishCanvas, fishObj);
+    heldMetaEl.innerHTML = `
+      <div style="font-weight:700; color:${fishObj.shiny ? '#ffe57f' : rar.color};">
+        ${fishObj.shiny ? '✨ ' : ''}${sp.name}${fishObj.trophy ? ' ★' : ''}
+      </div>
+      <div style="display:flex; gap:4px; flex-wrap:wrap; margin:2px 0;">
+        ${tierBadgeHtml(sp.rarity)}
+        ${mut ? mutBadgeHtml(mut.id) : ''}
+      </div>
+      <div style="color:var(--text-muted); font-family:var(--font-mono); font-size:10px;">
+        ${fishObj.cm}cm · ⚖️ ${formatWeight(ensureFishWeight(fishObj))} · Lv.${fishObj.level || 1}
+      </div>
+    `;
+    heldCardEl.classList.remove('hidden');
+  }
+
+  function hideHeldFishCard() {
+    inspectedTankFish = null;
+    if (heldCardEl) heldCardEl.classList.add('hidden');
+  }
+
+  function openTrophyPhoto(fishObj) {
+    const target = fishObj || inspectedTankFish;
+    if (!target || !window.FISH_PHOTO || !photoModalEl) return;
+    ensureFishWeight(target);
+    window.FISH_PHOTO.renderTrophyPhoto(trophyPhotoCanvas, target, state.captainName, formatWeight);
+    photoModalEl.classList.remove('hidden');
+    const wrap = photoModalEl.querySelector('.photo-flash-wrap');
+    if (wrap) {
+      wrap.classList.remove('flash');
+      void wrap.offsetWidth;
+      wrap.classList.add('flash');
+    }
+    AUDIO.playShutter();
+  }
+
+  document.getElementById('held-card-close')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    hideHeldFishCard();
+  });
+  document.getElementById('btn-snap-photo')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openTrophyPhoto(inspectedTankFish);
+  });
+  document.getElementById('btn-close-photo')?.addEventListener('click', () => {
+    photoModalEl.classList.add('hidden');
+  });
+  document.getElementById('btn-download-photo')?.addEventListener('click', () => {
+    if (!trophyPhotoCanvas || !inspectedTankFish) return;
+    const sp = getSpeciesById(inspectedTankFish.speciesId);
+    const a = document.createElement('a');
+    a.download = `abyssal-trawler-${sp ? sp.id : 'catch'}.png`;
+    a.href = trophyPhotoCanvas.toDataURL('image/png');
+    a.click();
+  });
 
   tankCanvas.addEventListener('pointerdown', (e) => {
     const rect = tankCanvas.getBoundingClientRect();
@@ -651,6 +722,8 @@
       grabVelX = 0;
       grabVelY = 0;
       hideFishTooltip();
+      const realFish = state.tank.find(f => f.uid === bestFish.uid) || bestFish;
+      showHeldFishCard(realFish);
       AUDIO.playPlop();
       tankCanvas.setPointerCapture(e.pointerId);
       // Cute bubble burst on grab
@@ -2583,7 +2656,15 @@
   });
   document.getElementById('drawer-close').onclick = closeDrawer;
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeDrawer();
+    if (e.key === 'Escape') {
+      closeDrawer();
+      if (photoModalEl && !photoModalEl.classList.contains('hidden')) {
+        photoModalEl.classList.add('hidden');
+      }
+    }
+    if ((e.key === 'p' || e.key === 'P') && inspectedTankFish && document.activeElement?.tagName !== 'INPUT') {
+      openTrophyPhoto(inspectedTankFish);
+    }
   });
 
   const btnAudio = document.getElementById('btn-audio');

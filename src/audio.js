@@ -129,6 +129,13 @@ window.COZY_AUDIO = (() => {
     playTone(1046.5, 0.36, 'triangle', 0.08, 0.30);
   }
 
+  function playShutter() {
+    if (!enabled) return;
+    playTone(1200, 0.04, 'square',   0.05, 0.00);
+    playTone(700,  0.05, 'triangle', 0.05, 0.045);
+    playTone(980,  0.10, 'sine',     0.05, 0.11);
+  }
+
   return {
     setEnabled,
     isEnabled,
@@ -138,6 +145,7 @@ window.COZY_AUDIO = (() => {
     playUpgrade,
     playHit,
     playHeal,
-    playVictory
+    playVictory,
+    playShutter
   };
 })();

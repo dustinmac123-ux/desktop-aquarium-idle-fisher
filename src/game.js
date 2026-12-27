@@ -625,13 +625,49 @@
     }
   });
 
-  // Drag decorations in aquarium!
+  // Grab & hold fish OR drag decorations in aquarium!
   let draggingDecor = null;
+  let grabbedTankFish = null;
+  let lastGrabX = 0, lastGrabY = 0, grabVelX = 0, grabVelY = 0;
+
   tankCanvas.addEventListener('pointerdown', (e) => {
     const rect = tankCanvas.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    // Find nearest decor
+
+    // 1. Check if grabbing a swimming fish first!
+    let bestFish = null, bestFishDist = 32;
+    for (const a of tankFishActors) {
+      const dist = Math.hypot(x - a.x, y - a.y);
+      if (dist < bestFishDist) {
+        bestFish = a;
+        bestFishDist = dist;
+      }
+    }
+    if (bestFish) {
+      grabbedTankFish = bestFish;
+      lastGrabX = x;
+      lastGrabY = y;
+      grabVelX = 0;
+      grabVelY = 0;
+      hideFishTooltip();
+      AUDIO.playPlop();
+      tankCanvas.setPointerCapture(e.pointerId);
+      // Cute bubble burst on grab
+      for (let i = 0; i < 6; i++) {
+        tankParticles.push({
+          x: bestFish.x + (Math.random() - 0.5) * 16,
+          y: bestFish.y + (Math.random() - 0.5) * 12,
+          vy: -24 - Math.random() * 18,
+          life: 1.4 + Math.random() * 0.6,
+          size: 3,
+          color: 'rgba(180, 245, 255, 0.8)'
+        });
+      }
+      return;
+    }
+
+    // 2. Otherwise check nearest placed decoration
     let best = null, bestDist = 34;
     for (const d of state.placedDecor) {
       const dx = d.xNorm * tankW;
@@ -662,18 +698,46 @@
   });
 
   tankCanvas.addEventListener('pointermove', (e) => {
-    if (!draggingDecor) return;
     const rect = tankCanvas.getBoundingClientRect();
     const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    if (grabbedTankFish) {
+      const clampedX = Math.max(20, Math.min(tankW - 20, x));
+      const clampedY = Math.max(22, Math.min(tankH - 38, y));
+      const dx = clampedX - lastGrabX;
+      const dy = clampedY - lastGrabY;
+      grabVelX = grabVelX * 0.6 + dx * 6;
+      grabVelY = grabVelY * 0.6 + dy * 6;
+      lastGrabX = clampedX;
+      lastGrabY = clampedY;
+      grabbedTankFish.x = clampedX;
+      grabbedTankFish.y = clampedY;
+      if (Math.abs(dx) > 1.5) grabbedTankFish.dir = dx >= 0 ? 1 : -1;
+      return;
+    }
+    if (!draggingDecor) return;
     draggingDecor.xNorm = Math.max(0.06, Math.min(0.94, x / tankW));
   });
 
-  tankCanvas.addEventListener('pointerup', () => {
+  function releaseTankGrab() {
+    if (grabbedTankFish) {
+      // Gentle glide momentum when released
+      const sp = getSpeciesById(grabbedTankFish.speciesId);
+      const maxSpd = 75 + (sp ? sp.speed * 25 : 20);
+      grabbedTankFish.vx = Math.max(-maxSpd, Math.min(maxSpd, grabVelX || grabbedTankFish.dir * 24));
+      grabbedTankFish.vy = Math.max(-45, Math.min(45, grabVelY));
+      grabbedTankFish.turnTimer = 1.6 + Math.random() * 2.5;
+      grabbedTankFish = null;
+      AUDIO.playPlop();
+    }
     if (draggingDecor) {
       draggingDecor = null;
       saveState();
     }
-  });
+  }
+
+  tankCanvas.addEventListener('pointerup', releaseTankGrab);
+  tankCanvas.addEventListener('pointercancel', releaseTankGrab);
 
   // ---- Floating Hover Tooltip for Swimming Fish (Ocean & Aquarium) ----
   const fishTooltipEl = document.getElementById('fish-tooltip');
@@ -762,7 +826,7 @@
   });
 
   tankCanvas.addEventListener('pointermove', (e) => {
-    if (draggingDecor) { hideFishTooltip(); return; }
+    if (draggingDecor || grabbedTankFish) { hideFishTooltip(); return; }
     const rect = tankCanvas.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
@@ -1009,6 +1073,21 @@
 
     // 6. Aquarium Fish AI
     for (const a of tankFishActors) {
+      if (a === grabbedTankFish) {
+        // Excited wiggle & cute rising bubbles while held!
+        a.phase += dt * 16;
+        if (Math.random() < dt * 8) {
+          tankParticles.push({
+            x: a.x + (Math.random() - 0.5) * 16,
+            y: a.y + (Math.random() - 0.5) * 10,
+            vy: -26 - Math.random() * 16,
+            life: 1.2 + Math.random() * 0.5,
+            size: 2,
+            color: 'rgba(255, 240, 180, 0.75)'
+          });
+        }
+        continue;
+      }
       a.phase += dt * 4.2;
       a.turnTimer -= dt;
       if (a.turnTimer <= 0) {
@@ -1275,8 +1354,9 @@
     }
 
     // Aquarium Fish
-    const animFrame = Math.floor(simTime * 3.2) % 2;
     for (const a of tankFishActors) {
+      const isHeld = a === grabbedTankFish;
+      const animFrame = Math.floor(simTime * (isHeld ? 12 : 3.2)) % 2;
       const sp = getSpeciesById(a.speciesId);
       const rar = sp ? getTier(sp.rarity) : RARITIES.common;
       const mut = getMutationById(a.mutation);
@@ -1284,14 +1364,14 @@
       const img = SPRITES.getFishCanvas(a.speciesId, animFrame, scale, a.shiny);
 
       tankCtx.save();
-      tankCtx.globalAlpha = a.shiny ? 0.35 : mut ? 0.30 : rar.rank >= 5 ? 0.32 : rar.rank === 0 ? 0.08 : 0.18;
-      tankCtx.fillStyle = mut ? mut.color : (a.shiny ? '#ffe57f' : (rar.rank >= 4 ? rar.color : (sp ? sp.glow : '#63d2ff')));
+      tankCtx.globalAlpha = isHeld ? 0.45 : a.shiny ? 0.35 : mut ? 0.30 : rar.rank >= 5 ? 0.32 : rar.rank === 0 ? 0.08 : 0.18;
+      tankCtx.fillStyle = isHeld ? '#ffe57f' : (mut ? mut.color : (a.shiny ? '#ffe57f' : (rar.rank >= 4 ? rar.color : (sp ? sp.glow : '#63d2ff'))));
       tankCtx.beginPath();
-      tankCtx.arc(a.x, a.y, scale === 3 ? 22 : 15, 0, Math.PI * 2);
+      tankCtx.arc(a.x, a.y, (scale === 3 ? 22 : 15) + (isHeld ? 5 : 0), 0, Math.PI * 2);
       tankCtx.fill();
-      if (mut) {
-        tankCtx.globalAlpha = 0.6;
-        tankCtx.strokeStyle = mut.color;
+      if (mut || isHeld) {
+        tankCtx.globalAlpha = 0.7;
+        tankCtx.strokeStyle = isHeld ? '#ffe57f' : mut.color;
         tankCtx.lineWidth = 1.5;
         tankCtx.beginPath();
         tankCtx.arc(a.x, a.y, (scale === 3 ? 20 : 14) + Math.sin(simTime * 4.5 + a.phase) * 2.5, 0, Math.PI * 2);
@@ -1299,7 +1379,31 @@
       }
       tankCtx.restore();
 
-      drawSpriteFlipped(tankCtx, img, a.x, a.y, a.dir < 0);
+      if (isHeld) {
+        // Playful wiggle rotation while held!
+        tankCtx.save();
+        tankCtx.translate(Math.round(a.x), Math.round(a.y));
+        tankCtx.rotate(Math.sin(simTime * 22) * 0.22);
+        if (a.dir < 0) tankCtx.scale(-1, 1);
+        tankCtx.drawImage(img, Math.round(-img.width / 2), Math.round(-img.height / 2));
+        tankCtx.restore();
+
+        // Cozy floating label under held fish
+        if (sp) {
+          tankCtx.save();
+          tankCtx.font = 'bold 10px monospace';
+          tankCtx.textAlign = 'center';
+          tankCtx.fillStyle = 'rgba(5, 12, 24, 0.8)';
+          const lbl = `${a.shiny ? '✨ ' : ''}${sp.name}`;
+          const tw = tankCtx.measureText(lbl).width + 10;
+          tankCtx.fillRect(Math.round(a.x - tw / 2), Math.round(a.y + 18), Math.round(tw), 15);
+          tankCtx.fillStyle = '#ffe57f';
+          tankCtx.fillText(lbl, Math.round(a.x), Math.round(a.y + 29));
+          tankCtx.restore();
+        }
+      } else {
+        drawSpriteFlipped(tankCtx, img, a.x, a.y, a.dir < 0);
+      }
     }
 
     // Tank Bubbles

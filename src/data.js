@@ -919,6 +919,36 @@ window.FISH_DATA = (() => {
     return CHUM_TIERS.find(c => c.id === id) || CHUM_TIERS[0];
   }
 
+  // Humorous Fish-Inspired TMs (Reusable), HMs (Permanent Classics), and TRs (Single-Use Powerhouses)
+  // slot: 0=Basic, 1=Elemental, 2=Support/Heal, 3=Ultimate
+  const MOVE_DISCS = [
+    // --- TMs (Tackle Machines · Reusable Forever) ---
+    { id: 'TM01', cat: 'TM', slot: 1, name: 'Carp-et Bomb',            type: 'tide',   power: 1.32, kind: 'dmg',  cost: 90,  desc: 'Drops a flurry of overly dramatic floppy splashes.' },
+    { id: 'TM02', cat: 'TM', slot: 1, name: 'Passive-Aggressive Bubble',type: 'tide',  power: 1.28, kind: 'dmg',  cost: 110, desc: 'Pops a bubble right in the foe\'s personal space.' },
+    { id: 'TM03', cat: 'TM', slot: 1, name: 'Existential Glow',        type: 'lume',   power: 1.36, kind: 'dmg',  cost: 140, desc: 'Shines so bright the foe questions the food chain.' },
+    { id: 'TM04', cat: 'TM', slot: 0, name: 'Wet Slap of Disappointment',type: 'junk', power: 1.26, kind: 'dmg',  cost: 120, desc: 'Leaves a soggy mark and mild emotional damage.' },
+    { id: 'TM05', cat: 'TM', slot: 2, name: 'Spa Day Plankton',        type: 'tide',   power: 0.42, kind: 'heal', cost: 160, desc: 'Heal 42% HP & +25% ATK with artisanal algae.' },
+    { id: 'TM06', cat: 'TM', slot: 1, name: 'Abyssal Side-Eye',        type: 'abyss',  power: 1.38, kind: 'dmg',  cost: 190, desc: 'Glares from the benthic gloom with crushing awkwardness.' },
+
+    // --- HMs (Halibut Machines · Reusable Iconic Classics) ---
+    { id: 'HM01', cat: 'HM', slot: 1, name: "Surf's Up, Nerd",         type: 'tide',   power: 1.46, kind: 'dmg',  cost: 260, desc: 'Rides a totally gnarly pixel wave over the foe.' },
+    { id: 'HM02', cat: 'HM', slot: 1, name: 'Dive (Too Deep)',         type: 'abyss',  power: 1.48, kind: 'dmg',  cost: 320, desc: 'Vanishes into the trench and returns with weird pressure.' },
+    { id: 'HM03', cat: 'HM', slot: 2, name: 'Flash (My Lantern)',      type: 'lume',   power: 0.46, kind: 'heal', cost: 350, desc: 'Blinds foe with 10,000 lumens; +46% HP & +30% ATK.' },
+    { id: 'HM04', cat: 'HM', slot: 1, name: 'Whirlpool of Regret',     type: 'astral', power: 1.54, kind: 'dmg',  cost: 440, desc: 'Spins the opponent in a cosmic spin-cycle on delicate.' },
+
+    // --- TRs (Trout Records · Single-Use Heavy Hitters) ---
+    { id: 'TR01', cat: 'TR', slot: 3, name: 'Krill Issue',             type: 'lume',   power: 1.92, kind: 'ult',  cost: 150, desc: 'Tells the foe it\'s a krill issue & blasts them (CD 2).' },
+    { id: 'TR02', cat: 'TR', slot: 3, name: 'Salmon-ella Slam',        type: 'abyss',  power: 1.98, kind: 'ult',  cost: 165, desc: 'Questionably fresh tackle with heavy impact (CD 2).' },
+    { id: 'TR03', cat: 'TR', slot: 3, name: 'Bass Drop',               type: 'tide',   power: 2.02, kind: 'ult',  cost: 180, desc: 'Drops a subwoofer sea-bass shockwave across the tank (CD 2).' },
+    { id: 'TR04', cat: 'TR', slot: 3, name: 'Cod Almighty',            type: 'astral', power: 2.10, kind: 'ult',  cost: 210, desc: 'Summons a booming celestial fish choir (CD 2).' },
+    { id: 'TR05', cat: 'TR', slot: 3, name: 'Filet Mignon-ster',       type: 'junk',   power: 2.18, kind: 'ult',  cost: 240, desc: 'An absurdly bougie culinary bodyslam (CD 2).' }
+  ];
+
+  function getMoveDiscById(id) {
+    if (!id) return null;
+    return MOVE_DISCS.find(d => d.id === id) || null;
+  }
+
   // 4 Sequential Unlockable Aquarium Decor Tiers
   const DECOR_TIERS = [
     { tier: 1, name: 'Tier 1 · Coastal Reef',    color: '#5ee39a', unlockCost: 0,    desc: 'Cozy natural reef basics to welcome your first fish.' },
@@ -992,6 +1022,7 @@ window.FISH_DATA = (() => {
     SKILLS,
     MUTATIONS,
     CHUM_TIERS,
+    MOVE_DISCS,
     DECOR_TIERS,
     DECORATIONS,
     TANK_THEMES,
@@ -999,6 +1030,7 @@ window.FISH_DATA = (() => {
     getSpeciesById,
     getMutationById,
     getChumById,
+    getMoveDiscById,
     getUpgradeCost
   };
 })();

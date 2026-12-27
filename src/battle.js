@@ -3,7 +3,7 @@
 // ============================================================================
 
 window.FISH_BATTLE = (() => {
-  const { ZONES, RARITIES, SPECIES, SAILORS, getSpeciesById, getMutationById } = window.FISH_DATA;
+  const { ZONES, RARITIES, SPECIES, SAILORS, MOVE_DISCS, getSpeciesById, getMutationById, getMoveDiscById } = window.FISH_DATA;
   const SPRITES = window.SPRITES;
   const AUDIO = window.COZY_AUDIO;
 
@@ -106,8 +106,36 @@ window.FISH_BATTLE = (() => {
     return moveSets[typeId] || moveSets.tide;
   }
 
-  // Live Battle Session State
+  function getMovesForFish(fish) {
+    const sp = getSpeciesById(fish.speciesId);
+    const type = getFishType(sp);
+    const base = getMovesForType(type.id).map(m => ({ ...m }));
+    const custom = fish.customMoves || {};
+    for (let slot = 0; slot < 4; slot++) {
+      const discId = custom[slot];
+      if (discId) {
+        const disc = getMoveDiscById(discId);
+        if (disc) {
+          base[slot] = {
+            id: disc.id,
+            name: disc.name,
+            type: disc.type,
+            power: disc.power,
+            kind: disc.kind,
+            desc: disc.desc,
+            discCat: disc.cat
+          };
+        }
+      }
+    }
+    return base;
+  }
+
+  // Live Battle Session State & Sub-Tab State
   let session = null;
+  let battleSubTab = 'arena'; // 'arena' | 'discs'
+  let discFilter = 'ALL';     // 'ALL' | 'TM' | 'HM' | 'TR'
+  let selectedFishUid = '';
 
   function startBattle(mode, ctxApi) {
     const tank = ctxApi.state.tank;
@@ -419,6 +447,34 @@ window.FISH_BATTLE = (() => {
       return;
     }
 
+    // Sub-Tab Switcher when not mid-battle: Arena | TMs / HMs / TRs
+    if (!session) {
+      const subTabs = document.createElement('div');
+      subTabs.className = 'btn-row';
+      subTabs.style.marginBottom = '2px';
+
+      const aBtn = document.createElement('button');
+      aBtn.className = battleSubTab === 'arena' ? 'primary-btn' : 'btn';
+      aBtn.style.flex = '1';
+      aBtn.textContent = '⚔️ Battle Arena';
+      aBtn.onclick = () => { battleSubTab = 'arena'; rerender(); };
+
+      const dBtn = document.createElement('button');
+      dBtn.className = battleSubTab === 'discs' ? 'primary-btn' : 'btn';
+      dBtn.style.flex = '1';
+      dBtn.textContent = `💿 TMs / HMs / TRs`;
+      dBtn.onclick = () => { battleSubTab = 'discs'; rerender(); };
+
+      subTabs.appendChild(aBtn);
+      subTabs.appendChild(dBtn);
+      bodyEl.appendChild(subTabs);
+
+      if (battleSubTab === 'discs') {
+        renderDiscShop(bodyEl, ctxApi, rerender);
+        return;
+      }
+    }
+
     // Lobby View
     if (!session) {
       const summary = document.createElement('div');
@@ -588,8 +644,8 @@ window.FISH_BATTLE = (() => {
       return;
     }
 
-    // Moves Grid
-    const moves = getMovesForType(pSt.type.id);
+    // Moves Grid (supports taught TMs, HMs, and TRs!)
+    const moves = getMovesForFish(pUnit.fish);
     const grid = document.createElement('div');
     grid.className = 'moves-grid';
 
@@ -634,6 +690,141 @@ window.FISH_BATTLE = (() => {
         swRow.appendChild(b);
       });
       bodyEl.appendChild(swRow);
+    }
+  }
+
+  // ---- Humorous Fish TM / HM / TR Shop & Move Tutor ----
+  function renderDiscShop(bodyEl, ctxApi, rerender) {
+    const state = ctxApi.state;
+    if (!Array.isArray(state.ownedDiscs)) state.ownedDiscs = [];
+    if (!state.trStock || typeof state.trStock !== 'object') state.trStock = {};
+
+    const tank = state.tank;
+    if (!tank.some(f => f.uid === selectedFishUid)) {
+      selectedFishUid = tank[0] ? tank[0].uid : '';
+    }
+    const targetFish = tank.find(f => f.uid === selectedFishUid) || tank[0];
+    const targetMoves = getMovesForFish(targetFish);
+    const slotNames = ['Slot 1 · Basic', 'Slot 2 · Elem', 'Slot 3 · Buff', 'Slot 4 · Ult'];
+
+    // Target Fish Selector + Current Move Loadout
+    const fishCard = document.createElement('div');
+    fishCard.className = 'card card-col';
+    const fishOpts = tank.map(f => {
+      const sp = getSpeciesById(f.speciesId);
+      const sel = f.uid === targetFish.uid ? 'selected' : '';
+      return `<option value="${f.uid}" ${sel}>${f.shiny ? '✨ ' : ''}${sp.name} (Lv.${f.level || 1})</option>`;
+    }).join('');
+
+    fishCard.innerHTML = `
+      <div class="card-title">Teach Moves to Tank Fish</div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <select id="sel-disc-fish" class="text-input" style="flex:1">${fishOpts}</select>
+        <button id="btn-reset-moves" class="btn" title="Restore default moves">↺ Reset</button>
+      </div>
+      <div class="card-sub" style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; margin-top:4px;">
+        ${targetMoves.map((m, i) => `
+          <div style="background:rgba(0,0,0,0.28); padding:4px 6px; border-radius:5px; border-left:2px solid ${(TYPES[m.type] || TYPES.junk).color}">
+            <div style="font-size:9px; color:var(--text-muted)">${slotNames[i]}${m.discCat ? ` · <strong>${m.id}</strong>` : ''}</div>
+            <div style="font-size:11px; font-weight:700; color:#e6f2fa">${m.name}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    fishCard.querySelector('#sel-disc-fish').onchange = (e) => {
+      selectedFishUid = e.target.value;
+      rerender();
+    };
+    fishCard.querySelector('#btn-reset-moves').onclick = () => {
+      targetFish.customMoves = {};
+      AUDIO.playPlop();
+      ctxApi.saveState();
+      rerender();
+    };
+    bodyEl.appendChild(fishCard);
+
+    // Filter Bar: ALL / TM (Reusable) / HM (Permanent) / TR (Single-Use)
+    const filterBar = document.createElement('div');
+    filterBar.className = 'tier-filter-bar';
+    const catColors = { ALL: '#e6f2fa', TM: '#5cb8ff', HM: '#5ee39a', TR: '#ffb347' };
+    const catLabels = { ALL: `All (${MOVE_DISCS.length})`, TM: '💿 TMs (Reusable)', HM: '📘 HMs (Classic)', TR: '🔥 TRs (1-Use)' };
+    for (const cat of ['ALL', 'TM', 'HM', 'TR']) {
+      const b = document.createElement('button');
+      b.className = 'tier-filter-btn' + (discFilter === cat ? ' active' : '');
+      b.textContent = catLabels[cat];
+      b.style.color = catColors[cat];
+      if (discFilter === cat) b.style.borderColor = catColors[cat];
+      b.onclick = () => { discFilter = cat; rerender(); };
+      filterBar.appendChild(b);
+    }
+    bodyEl.appendChild(filterBar);
+
+    const list = discFilter === 'ALL' ? MOVE_DISCS : MOVE_DISCS.filter(d => d.cat === discFilter);
+    for (const d of list) {
+      const isTR = d.cat === 'TR';
+      const owned = isTR ? (state.trStock[d.id] || 0) > 0 : state.ownedDiscs.includes(d.id);
+      const stock = isTR ? (state.trStock[d.id] || 0) : 0;
+      const alreadyTaught = targetFish.customMoves && targetFish.customMoves[d.slot] === d.id;
+      const mType = TYPES[d.type] || TYPES.junk;
+      const badgeColor = catColors[d.cat];
+
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.style.borderLeft = `3px solid ${badgeColor}`;
+      card.innerHTML = `
+        <div class="card-info">
+          <div class="card-title">
+            <span class="tier-badge" style="color:${badgeColor}; border-color:${badgeColor}">${d.id}</span>
+            <span>${d.name}</span>
+            <span class="type-pill" style="color:${mType.color}">${mType.label}</span>
+            ${isTR ? `<span class="badge">×${stock}</span>` : (owned ? `<span class="badge" style="color:#5ee39a">Owned ∞</span>` : '')}
+          </div>
+          <div class="card-sub">${d.desc} · <em>${slotNames[d.slot]}</em></div>
+        </div>
+        <div class="btn-row">
+          ${owned
+            ? `<button class="${alreadyTaught ? 'btn' : 'primary-btn'} js-teach" ${alreadyTaught ? 'disabled' : ''}>${alreadyTaught ? '✓ Taught' : 'Teach'}</button>`
+            : ''}
+          ${(!owned || isTR)
+            ? `<button class="${state.coins >= d.cost ? 'primary-btn' : 'btn'} js-buy-disc" ${state.coins < d.cost ? 'disabled' : ''}>🐚 ${d.cost}</button>`
+            : ''}
+        </div>
+      `;
+
+      const buyBtn = card.querySelector('.js-buy-disc');
+      if (buyBtn) {
+        buyBtn.onclick = () => {
+          if (state.coins < d.cost) return;
+          state.coins -= d.cost;
+          if (isTR) {
+            state.trStock[d.id] = (state.trStock[d.id] || 0) + 1;
+          } else if (!state.ownedDiscs.includes(d.id)) {
+            state.ownedDiscs.push(d.id);
+          }
+          AUDIO.playUpgrade();
+          ctxApi.updateHudNumbers();
+          ctxApi.saveState();
+          rerender();
+        };
+      }
+
+      const teachBtn = card.querySelector('.js-teach');
+      if (teachBtn) {
+        teachBtn.onclick = () => {
+          if (alreadyTaught) return;
+          if (isTR) {
+            if ((state.trStock[d.id] || 0) <= 0) return;
+            state.trStock[d.id] -= 1;
+          }
+          if (!targetFish.customMoves) targetFish.customMoves = {};
+          targetFish.customMoves[d.slot] = d.id;
+          AUDIO.playHeal();
+          ctxApi.saveState();
+          rerender();
+        };
+      }
+
+      bodyEl.appendChild(card);
     }
   }
 

@@ -38,6 +38,8 @@
       decorTierUnlocked: 1,
       activeChum: 'basic',
       chumStock: {},     // chumId -> remaining uses (basic is infinite)
+      ownedDiscs: [],    // Unlocked reusable TM & HM IDs
+      trStock: {},       // Single-use TR ID -> remaining count
       discovered: {},    // speciesId -> { count, maxCm, shiny }
       sailorOffers: [],
       lastOfferRefresh: 0,
@@ -63,6 +65,8 @@
       merged.upgrades = Object.assign(defaultState().upgrades, parsed.upgrades || {});
       if (!Array.isArray(merged.skills)) merged.skills = [];
       if (!merged.chumStock || typeof merged.chumStock !== 'object') merged.chumStock = {};
+      if (!Array.isArray(merged.ownedDiscs)) merged.ownedDiscs = [];
+      if (!merged.trStock || typeof merged.trStock !== 'object') merged.trStock = {};
       return merged;
     } catch {
       return defaultState();

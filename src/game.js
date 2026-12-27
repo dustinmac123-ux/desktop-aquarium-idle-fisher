@@ -497,6 +497,8 @@
   let simTime = 0;
   let coinAccumulator = 0;
   let autoChumTimer = 10;
+  let chumCooldown = 0;       // Remaining cooldown seconds before next manual chum drop
+  let lastChumUiSec = -1;
 
   function spawnOceanFish() {
     const sp = rollSpeciesForZone(state.zoneIndex);
@@ -557,13 +559,22 @@
     }
     const ch = getChumById(state.activeChum);
     const qtyText = ch.id === 'basic' ? '∞' : `×${state.chumStock[ch.id] || 0}`;
-    pill.textContent = `✨ ${ch.name} (${qtyText})`;
+    if (chumCooldown > 0) {
+      const rem = Math.ceil(chumCooldown);
+      pill.textContent = `⏳ ${ch.name} (${rem}s)`;
+      pill.style.opacity = '0.72';
+    } else {
+      pill.textContent = `✨ ${ch.name} (${qtyText})`;
+      pill.style.opacity = '1';
+    }
     pill.style.color = ch.color;
     pill.style.borderColor = ch.color;
   }
 
-  // Click ocean to drop equipped tiered chum sparkle
+  // Click ocean to drop equipped tiered chum sparkle (with cooldown timer)
   oceanCanvas.addEventListener('click', (e) => {
+    if (chumCooldown > 0) return;
+
     const rect = oceanCanvas.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
@@ -581,9 +592,13 @@
         state.activeChum = 'basic';
         ch = getChumById('basic');
       }
-      updateChumPill();
       if (activePanel === 'upgrades' && gearTab === 'chum') renderDrawer();
     }
+
+    // Cooldown = chum duration + 6s breather so fish can drift naturally between drops
+    chumCooldown = ch.duration + 6;
+    lastChumUiSec = Math.ceil(chumCooldown);
+    updateChumPill();
 
     chumSpots.push({
       x, y: dropY,
@@ -834,7 +849,15 @@
     boat.netY += (targetNetY - boat.netY) * Math.min(1, dt * 3.5);
     if (boat.haulCooldown > 0) boat.haulCooldown -= dt;
 
-    // 3. Chum spots + Auto-Chum Skill
+    // 3. Chum cooldown & spots + Auto-Chum Skill
+    if (chumCooldown > 0) {
+      chumCooldown = Math.max(0, chumCooldown - dt);
+      const sec = Math.ceil(chumCooldown);
+      if (sec !== lastChumUiSec) {
+        lastChumUiSec = sec;
+        updateChumPill();
+      }
+    }
     if (hasSkill('auto_chum')) {
       autoChumTimer -= dt;
       if (autoChumTimer <= 0) {
@@ -1089,17 +1112,18 @@
     }
     oceanCtx.globalAlpha = 1;
 
-    // Chum glow rings (color-coded by chum tier!)
+    // Chum glow rings (color-coded by chum tier + live remaining-time arc!)
     for (const c of chumSpots) {
       const pulse = 10 + Math.sin(simTime * 6) * 4;
+      const pct = Math.max(0, c.life / Math.max(0.1, c.maxLife));
       oceanCtx.save();
       oceanCtx.strokeStyle = c.color || '#ffe57f';
-      oceanCtx.globalAlpha = 0.72;
+      oceanCtx.globalAlpha = 0.8;
       oceanCtx.lineWidth = 2;
       oceanCtx.beginPath();
-      oceanCtx.arc(c.x, c.y, pulse, 0, Math.PI * 2);
+      oceanCtx.arc(c.x, c.y, pulse, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct);
       oceanCtx.stroke();
-      oceanCtx.globalAlpha = 0.25;
+      oceanCtx.globalAlpha = 0.22;
       oceanCtx.beginPath();
       oceanCtx.arc(c.x, c.y, pulse + 8, 0, Math.PI * 2);
       oceanCtx.stroke();

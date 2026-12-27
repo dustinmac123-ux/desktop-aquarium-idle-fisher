@@ -487,12 +487,15 @@
     const y = waterTop + 26 + Math.random() * Math.max(40, oceanH - waterTop - 52);
     const shiny = Math.random() < getShinyChance();
     const mutation = (sp.rarity !== 'trash' && Math.random() < getMutationChance()) ? rollRandomMutation() : null;
+    const baseSpeed = (18 + sp.speed * 26) * (0.85 + Math.random() * 0.35);
     oceanFish.push({
       speciesId: sp.id,
       x: dir === 1 ? -35 : oceanW + 35,
       y,
       baseY: y,
-      vx: dir * (18 + sp.speed * 26) * (0.85 + Math.random() * 0.35),
+      vx: dir * baseSpeed,
+      curVx: dir * baseSpeed,
+      curVy: 0,
       dir,
       phase: Math.random() * Math.PI * 2,
       shiny,
@@ -814,23 +817,45 @@
       const f = oceanFish[i];
       f.phase += dt * 4;
 
-      // Attract toward nearest chum if any
+      // Attract toward nearest chum if any, with smooth velocity steering (no teleporting when chum fades!)
+      if (f.curVx === undefined) f.curVx = f.vx;
+      if (f.curVy === undefined) f.curVy = 0;
+
+      let targetVx = f.dir * Math.abs(f.vx);
+      let targetVy = Math.cos(f.phase * 0.6) * 6;
+
       if (chumSpots.length > 0) {
         const c = chumSpots[0];
         const dx = c.x - f.x;
         const dy = c.y - f.y;
         const d = Math.hypot(dx, dy);
-        if (d > 14 && d < 240) {
-          f.x += (dx / d) * 32 * dt;
-          f.y += (dy / d) * 24 * dt;
-          f.dir = dx >= 0 ? 1 : -1;
-        } else {
-          f.x += f.vx * 0.4 * dt;
+        if (d < 240) {
+          if (d > 16) {
+            targetVx = (dx / d) * 34;
+            targetVy = (dy / d) * 26;
+            if (Math.abs(dx) > 4) f.dir = dx >= 0 ? 1 : -1;
+          } else {
+            // Gently mill around the chum sparkle
+            targetVx = Math.cos(f.phase * 0.9) * 14;
+            targetVy = Math.sin(f.phase * 0.9) * 10;
+            if (Math.abs(targetVx) > 2) f.dir = targetVx >= 0 ? 1 : -1;
+          }
+          // Keep baseY synced so fish drifts naturally from here once chum fades
+          f.baseY = f.y;
+          f.vx = f.dir * Math.abs(f.vx);
         }
       } else {
-        f.x += f.vx * dt;
-        f.y = f.baseY + Math.sin(f.phase * 0.6) * 8;
+        // Gentle vertical drift around current baseY
+        const desiredY = f.baseY + Math.sin(f.phase * 0.6) * 8;
+        targetVy = (desiredY - f.y) * 1.8;
       }
+
+      const blend = Math.min(1, dt * 3.5);
+      f.curVx += (targetVx - f.curVx) * blend;
+      f.curVy += (targetVy - f.curVy) * blend;
+      f.x += f.curVx * dt;
+      f.y = Math.max(waterTop + 16, Math.min(oceanH - 16, f.y + f.curVy * dt));
+      if (Math.abs(f.curVx) > 4) f.dir = f.curVx >= 0 ? 1 : -1;
 
       // Check net catch!
       const distToNet = Math.hypot(f.x - boat.netX, f.y - boat.netY);

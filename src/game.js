@@ -3,7 +3,7 @@
 // ============================================================================
 
 (() => {
-  const { ZONES, TIER_ORDER, RARITIES, SPECIES, UPGRADES, SKILL_BRANCHES, SKILLS, MUTATIONS, CHUM_TIERS, DECOR_TIERS, DECORATIONS, TANK_THEMES, SAILORS, getSpeciesById, getMutationById, getChumById, getUpgradeCost } = window.FISH_DATA;
+  const { ZONES, TIER_ORDER, RARITIES, SPECIES, UPGRADES, SKILL_BRANCHES, SKILLS, MUTATIONS, CHUM_TIERS, MOVE_DISCS, DECOR_TIERS, DECORATIONS, TANK_THEMES, SAILORS, getSpeciesById, getMutationById, getChumById, getUpgradeCost } = window.FISH_DATA;
   const SPRITES = window.SPRITES;
   const AUDIO = window.COZY_AUDIO;
 
@@ -1319,6 +1319,8 @@
   let lastBottleCode = '';
   let guideTierFilter = 'all';
   let bucketTab = 'bucket';    // 'bucket' | 'tank'
+  let shopTab = 'discs';       // 'discs' | 'chum'
+  let shopDiscFilter = 'ALL';  // 'ALL' | 'TM' | 'HM' | 'TR'
   let gearTab = 'gear';        // 'gear' | 'skills'
   let swapPickerUid = null;    // uid of fish currently picking a swap partner
   let bucketSortBy = 'recent'; // 'recent' | 'name' | 'rarity' | 'strength' | 'shiny'
@@ -1716,6 +1718,193 @@
 
             bodyEl.appendChild(card);
           });
+        }
+      }
+    }
+
+    else if (activePanel === 'shop') {
+      titleEl.textContent = shopTab === 'discs'
+        ? '🏪 Finley\'s TM / HM / TR Shop'
+        : '🏪 Finley\'s Chum Bait Shop';
+
+      // Sub-tab switcher: TM/HM/TR Discs | Chum Bait
+      const subTabs = document.createElement('div');
+      subTabs.className = 'btn-row';
+      subTabs.style.marginBottom = '2px';
+
+      const dBtn = document.createElement('button');
+      dBtn.className = shopTab === 'discs' ? 'primary-btn' : 'btn';
+      dBtn.style.flex = '1';
+      dBtn.textContent = `💿 TMs / HMs / TRs (${MOVE_DISCS.length})`;
+      dBtn.onclick = () => { shopTab = 'discs'; renderDrawer(); };
+
+      const cBtn = document.createElement('button');
+      cBtn.className = shopTab === 'chum' ? 'primary-btn' : 'btn';
+      cBtn.style.flex = '1';
+      cBtn.textContent = `✨ Chum Bait (${CHUM_TIERS.length})`;
+      cBtn.onclick = () => { shopTab = 'chum'; renderDrawer(); };
+
+      subTabs.appendChild(dBtn);
+      subTabs.appendChild(cBtn);
+      bodyEl.appendChild(subTabs);
+
+      if (shopTab === 'discs') {
+        // Shortcut to teach bought discs in Battle Arena
+        const teachShortcut = document.createElement('button');
+        teachShortcut.className = 'btn';
+        teachShortcut.textContent = '⚔️ Teach Moves';
+        teachShortcut.title = 'Open Battle Move Tutor to equip discs on your Tank fish';
+        teachShortcut.onclick = () => openPanel('battle');
+        actionsEl.appendChild(teachShortcut);
+
+        const banner = document.createElement('div');
+        banner.className = 'card card-col';
+        banner.innerHTML = `
+          <div class="card-title">🦑 Finley's Floating Disc Emporium</div>
+          <div class="card-sub">
+            <strong>💿 TMs &amp; 📘 HMs</strong> are reusable forever once bought. <strong>🔥 TRs</strong> are single-use powerhouse ultimates! Teach them to your Tank fish in <strong>⚔️ Battle → 💿 TMs / HMs / TRs</strong>.
+          </div>
+        `;
+        bodyEl.appendChild(banner);
+
+        const filterBar = document.createElement('div');
+        filterBar.className = 'tier-filter-bar';
+        const catColors = { ALL: '#e6f2fa', TM: '#5cb8ff', HM: '#5ee39a', TR: '#ffb347' };
+        const catLabels = { ALL: `All (${MOVE_DISCS.length})`, TM: '💿 TMs (Reusable)', HM: '📘 HMs (Classic)', TR: '🔥 TRs (1-Use)' };
+        for (const cat of ['ALL', 'TM', 'HM', 'TR']) {
+          const b = document.createElement('button');
+          b.className = 'tier-filter-btn' + (shopDiscFilter === cat ? ' active' : '');
+          b.textContent = catLabels[cat];
+          b.style.color = catColors[cat];
+          if (shopDiscFilter === cat) b.style.borderColor = catColors[cat];
+          b.onclick = () => { shopDiscFilter = cat; renderDrawer(); };
+          filterBar.appendChild(b);
+        }
+        bodyEl.appendChild(filterBar);
+
+        const slotNames = ['Slot 1 · Basic', 'Slot 2 · Elem', 'Slot 3 · Buff', 'Slot 4 · Ult'];
+        const typeColors = { tide: '#63d2ff', lume: '#ffe57f', abyss: '#c278ff', astral: '#ff70e0', junk: '#9aa5b1' };
+        const list = shopDiscFilter === 'ALL' ? MOVE_DISCS : MOVE_DISCS.filter(d => d.cat === shopDiscFilter);
+
+        for (const d of list) {
+          const isTR = d.cat === 'TR';
+          const owned = isTR ? (state.trStock[d.id] || 0) > 0 : state.ownedDiscs.includes(d.id);
+          const stock = isTR ? (state.trStock[d.id] || 0) : 0;
+          const badgeColor = catColors[d.cat];
+          const bundleCost = Math.round(d.cost * 3 * 0.9); // 10% off 3-pack for TRs!
+
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.style.borderLeft = `3px solid ${badgeColor}`;
+          card.innerHTML = `
+            <div class="card-info">
+              <div class="card-title">
+                <span class="tier-badge" style="color:${badgeColor}; border-color:${badgeColor}">${d.id}</span>
+                <span>${d.name}</span>
+                <span class="badge" style="color:${typeColors[d.type] || '#fff'}">${d.type.toUpperCase()}</span>
+                ${isTR ? `<span class="badge">In Bag: ×${stock}</span>` : (owned ? `<span class="badge" style="color:#5ee39a">Owned ∞</span>` : '')}
+              </div>
+              <div class="card-sub">${d.desc} · <em>${slotNames[d.slot]}</em></div>
+            </div>
+            <div class="btn-row">
+              ${!isTR && owned
+                ? `<button class="btn" disabled>✓ Owned</button>`
+                : `<button class="${state.coins >= d.cost ? 'primary-btn' : 'btn'} js-buy-one" ${state.coins < d.cost ? 'disabled' : ''}>${isTR ? '+1 ' : ''}🐚 ${d.cost}</button>`}
+              ${isTR
+                ? `<button class="${state.coins >= bundleCost ? 'primary-btn' : 'btn'} js-buy-three" ${state.coins < bundleCost ? 'disabled' : ''} title="3-Pack (10% off!)">+3 🐚 ${bundleCost}</button>`
+                : ''}
+            </div>
+          `;
+
+          const buyOne = card.querySelector('.js-buy-one');
+          if (buyOne) {
+            buyOne.onclick = () => {
+              if (state.coins < d.cost) return;
+              state.coins -= d.cost;
+              if (isTR) {
+                state.trStock[d.id] = (state.trStock[d.id] || 0) + 1;
+              } else if (!state.ownedDiscs.includes(d.id)) {
+                state.ownedDiscs.push(d.id);
+              }
+              AUDIO.playUpgrade();
+              updateHudNumbers();
+              renderDrawer();
+              saveState();
+            };
+          }
+          const buyThree = card.querySelector('.js-buy-three');
+          if (buyThree) {
+            buyThree.onclick = () => {
+              if (state.coins < bundleCost) return;
+              state.coins -= bundleCost;
+              state.trStock[d.id] = (state.trStock[d.id] || 0) + 3;
+              AUDIO.playUpgrade();
+              updateHudNumbers();
+              renderDrawer();
+              saveState();
+            };
+          }
+          bodyEl.appendChild(card);
+        }
+      } else {
+        // Chum Bait Shop inside Shop drawer
+        const hint = document.createElement('div');
+        hint.className = 'card-sub';
+        hint.textContent = 'Equip higher-tier Chum and click the ocean water to lure rarer, Shiny, and Mutated fish!';
+        bodyEl.appendChild(hint);
+
+        for (const ch of CHUM_TIERS) {
+          const stock = ch.id === 'basic' ? Infinity : (state.chumStock[ch.id] || 0);
+          const isEq = state.activeChum === ch.id;
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.style.borderLeft = `3px solid ${ch.color}`;
+          card.innerHTML = `
+            <div class="card-sprite">
+              <div style="width:16px; height:16px; border-radius:50%; background:${ch.color}; box-shadow:0 0 10px ${ch.color};"></div>
+            </div>
+            <div class="card-info">
+              <div class="card-title">
+                <span style="color:${ch.color}">${ch.name}</span>
+                <span class="badge" style="color:${ch.color}">${ch.tierLabel}</span>
+                <span class="badge">${ch.id === 'basic' ? '∞' : `×${stock}`}</span>
+              </div>
+              <div class="card-sub">${ch.desc}</div>
+            </div>
+            <div class="btn-row">
+              ${isEq
+                ? `<button class="primary-btn" disabled>✓ Active</button>`
+                : (stock > 0 ? `<button class="btn js-equip">Equip</button>` : '')}
+              ${ch.packCost > 0
+                ? `<button class="${state.coins >= ch.packCost ? 'primary-btn' : 'btn'} js-buy-chum" ${state.coins < ch.packCost ? 'disabled' : ''}>+${ch.packQty} (🐚${ch.packCost})</button>`
+                : ''}
+            </div>
+          `;
+          const eqBtn = card.querySelector('.js-equip');
+          if (eqBtn) {
+            eqBtn.onclick = () => {
+              state.activeChum = ch.id;
+              AUDIO.playPlop();
+              updateChumPill();
+              renderDrawer();
+              saveState();
+            };
+          }
+          const buyBtn = card.querySelector('.js-buy-chum');
+          if (buyBtn) {
+            buyBtn.onclick = () => {
+              if (state.coins < ch.packCost) return;
+              state.coins -= ch.packCost;
+              state.chumStock[ch.id] = (state.chumStock[ch.id] || 0) + ch.packQty;
+              state.activeChum = ch.id;
+              AUDIO.playUpgrade();
+              updateHudNumbers();
+              updateChumPill();
+              renderDrawer();
+              saveState();
+            };
+          }
+          bodyEl.appendChild(card);
         }
       }
     }
@@ -2333,8 +2522,8 @@
       e.stopPropagation();
       const owned = CHUM_TIERS.filter(c => c.id === 'basic' || (state.chumStock[c.id] || 0) > 0);
       if (owned.length <= 1) {
-        gearTab = 'chum';
-        openPanel('upgrades');
+        shopTab = 'chum';
+        openPanel('shop');
         return;
       }
       const curIdx = owned.findIndex(c => c.id === state.activeChum);

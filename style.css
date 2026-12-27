@@ -1024,27 +1024,32 @@ body.mode-full .app-shell {
   color: var(--text-main);
 }
 
-@media (max-width: 1120px) {
+@media (max-width: 1180px) {
   .brand-title {
     display: none;
   }
+  .hud-bar {
+    gap: 4px;
+    padding: 0 6px;
+  }
   .hud-left, .hud-right, .zone-switcher {
-    gap: 3px;
+    gap: 2px;
   }
   .zone-btn {
-    padding: 3px 5px;
+    padding: 3px 4px;
     font-size: 10px;
   }
   .stat-pill {
-    padding: 2px 5px;
+    padding: 2px 4px;
     font-size: 10px;
   }
   .nav-btn {
-    padding: 4px 5px;
+    padding: 3px 4px;
     font-size: 10px;
   }
   .icon-btn {
-    padding: 4px 5px;
+    padding: 3px 5px;
+    font-size: 11px;
   }
 }
 

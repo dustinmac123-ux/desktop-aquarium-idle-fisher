@@ -45,9 +45,11 @@ Caught and bred fish have a chance to roll one of **16 mutations** — *Biolumin
 - Pair any two non-trash fish in your Aquarium to incubate glowing eggs (up to 5 slots with upgrades).
 - Inherit **Shiny ✨**, **Mutations 🧬**, **Trophy ★**, and **Battle Levels**, plus a chance for **Tier-Up Mutations** all the way to Divine! Tap **🔥 Warm** to speed up hatching.
 
-### 🌿 Tiered Aquarium Decor (20 Pixel-Art Pieces, 4 Sequential Tiers)
-- Unlock **Tier 1 (Coastal Reef)** → **Tier 2 (Sunken Harbor)** → **Tier 3 (Ancient Ruins)** → **Tier 4 (Abyssal Wonders)** sequentially.
+### 🌿 Tiered Aquarium Decor, Fish Grabbing & Trophy Dock Photos (`🌿 Decor` / `📸`)
+- Unlock **Tier 1 (Coastal Reef)** → **Tier 2 (Sunken Harbor)** → **Tier 3 (Ancient Ruins)** → **Tier 4 (Abyssal Wonders)** sequentially (20 pixel-art pieces total).
 - Drag decorations directly on the aquarium sandbed to arrange them, switch between 4 tank lighting/substrate themes, and stack passive Aquarium coin multipliers.
+- **Grab & Hold Fish**: Click and hold any fish swimming in your Aquarium to pick it up, watch it wiggle with sparkles, and gently release it with glide momentum.
+- **High-Def Inspector & Old Fisherman Scale Polaroid (`📸` / `P`)**: Holding a fish opens an enlarged HD close-up card where you can snap a downloadable **Polaroid PNG** of a weathered old fisherman proudly standing next to your catch hanging from an accurate brass dock scale!
 
 ### ⚙️ 9 Boat Upgrades & 3-Branch Skill Tree (`⚙️ Gear`)
 - Upgrade **Trawl Net, Depth Winch, Boat Engine, Biolume Lure, Aquarium Size, Ice Hold, Fish Market, Warm Incubator,** and **Battle Dojo**.
@@ -98,6 +100,7 @@ desktop-aquarium-idle-fisher/
     ├── data.js          # 48 species, 7 tiers, 16 mutations, 6 chums, 15 discs, 9 upgrades, 12 skills, 20 decor items
     ├── sprites.js       # Procedural hand-crafted pixel-art sprite renderer
     ├── audio.js         # Pure Web Audio API cozy & retro battle SFX synthesizer
+    ├── photo.js         # High-Def fish inspector & Old Fisherman dock scale Polaroid renderer
     ├── battle.js        # Pokémon/Digimon RPG Aquarium Battle Arena & Move Tutor
     ├── breeding.js      # Aquarium fish breeding & egg hatchery
     └── game.js          # Core simulation loop, canvas rendering, Shop, save/load & UI

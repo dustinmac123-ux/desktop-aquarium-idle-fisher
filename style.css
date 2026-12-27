@@ -533,13 +533,14 @@ body.mode-full .app-shell {
   color: #fff;
 }
 
-/* ==================== Pokémon-Style Fish Battle Arena ==================== */
+/* ==================== Pokémon / Digimon RPG Fish Battle Arena ==================== */
 .battle-stage {
   position: relative;
   border-radius: 10px;
-  border: 1px solid rgba(118, 186, 232, 0.28);
-  background: radial-gradient(circle at 75% 25%, rgba(99, 210, 255, 0.18), transparent 55%),
-              linear-gradient(180deg, #0d2742 0%, #071628 65%, #0c2238 100%);
+  border: 1px solid rgba(118, 186, 232, 0.35);
+  background: radial-gradient(circle at 75% 22%, rgba(99, 210, 255, 0.22), transparent 52%),
+              radial-gradient(circle at 22% 78%, rgba(194, 120, 255, 0.16), transparent 52%),
+              linear-gradient(180deg, #0b2440 0%, #061324 58%, #0a1f36 100%);
   padding: 12px;
   display: flex;
   flex-direction: column;
@@ -547,11 +548,23 @@ body.mode-full .app-shell {
   overflow: hidden;
 }
 
+.battle-stage.shake {
+  animation: battleShake 0.28s ease;
+}
+
+@keyframes battleShake {
+  0%, 100% { transform: translateX(0); }
+  25%      { transform: translateX(-5px); }
+  50%      { transform: translateX(5px); }
+  75%      { transform: translateX(-3px); }
+}
+
 .battle-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  position: relative;
 }
 
 .battle-row.enemy-row {
@@ -564,8 +577,8 @@ body.mode-full .app-shell {
 
 .battle-hud-box {
   flex: 1;
-  background: rgba(6, 13, 24, 0.78);
-  border: 1px solid rgba(118, 186, 232, 0.25);
+  background: rgba(5, 12, 24, 0.84);
+  border: 1px solid rgba(118, 186, 232, 0.28);
   border-radius: 8px;
   padding: 7px 9px;
 }
@@ -582,10 +595,37 @@ body.mode-full .app-shell {
 .battle-meta-line {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
+  flex-wrap: wrap;
   margin-top: 3px;
   font-size: 10px;
   color: var(--text-muted);
+}
+
+.team-dots {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: 4px;
+}
+
+.team-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #5ee39a;
+  border: 1px solid rgba(255,255,255,0.4);
+}
+
+.team-dot.fainted {
+  background: rgba(255, 92, 119, 0.35);
+}
+
+.status-pill {
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
 }
 
 .type-pill {
@@ -624,11 +664,25 @@ body.mode-full .app-shell {
   transition: width 0.3s ease;
 }
 
+.surge-bar-wrap {
+  margin-top: 4px;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.surge-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ffb347, #ff70e0, #5effea);
+  transition: width 0.3s ease;
+}
+
 .battle-sprite-pad {
-  width: 84px;
-  height: 66px;
+  width: 92px;
+  height: 72px;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(99, 210, 255, 0.22) 0%, transparent 72%);
+  background: radial-gradient(ellipse at center, rgba(99, 210, 255, 0.25) 0%, transparent 72%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -636,11 +690,21 @@ body.mode-full .app-shell {
   flex-shrink: 0;
 }
 
+.battle-sprite-pad.mega-evolved {
+  background: radial-gradient(ellipse at center, rgba(255, 179, 71, 0.45) 0%, rgba(255, 112, 224, 0.22) 55%, transparent 78%);
+  box-shadow: 0 0 18px rgba(255, 179, 71, 0.55);
+}
+
 .battle-sprite-pad img {
-  max-width: 72px;
-  max-height: 56px;
+  max-width: 74px;
+  max-height: 58px;
   image-rendering: pixelated;
-  transition: transform 0.15s ease, filter 0.15s ease;
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.battle-sprite-pad.mega-evolved img {
+  transform: scale(1.22);
+  filter: drop-shadow(0 0 6px #ffe57f);
 }
 
 .battle-sprite-pad.enemy img {
@@ -648,27 +712,82 @@ body.mode-full .app-shell {
 }
 
 .battle-sprite-pad.lunge-right img {
-  transform: translateX(14px) scale(1.08);
+  transform: translateX(16px) scale(1.12);
 }
 
 .battle-sprite-pad.lunge-left img {
-  transform: scaleX(-1) translateX(14px) scale(1.08);
+  transform: scaleX(-1) translateX(16px) scale(1.12);
 }
 
 .battle-sprite-pad.hit-flash img {
-  filter: brightness(2.5) saturate(0.2);
+  filter: brightness(2.6) saturate(0.2);
+}
+
+.float-dmg {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 13px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+  animation: dmgPop 0.65s ease-out forwards;
+}
+
+@keyframes dmgPop {
+  0%   { opacity: 1; transform: translate(-50%, 6px) scale(0.9); }
+  40%  { opacity: 1; transform: translate(-50%, -8px) scale(1.15); }
+  100% { opacity: 0; transform: translate(-50%, -18px) scale(1); }
 }
 
 .battle-log {
-  background: rgba(5, 11, 20, 0.88);
-  border: 1px solid rgba(118, 186, 232, 0.28);
+  background: rgba(4, 10, 20, 0.92);
+  border: 2px solid rgba(118, 186, 232, 0.35);
   border-radius: 7px;
   padding: 8px 10px;
   font-family: var(--font-mono);
   font-size: 11px;
   line-height: 1.45;
-  min-height: 46px;
-  color: #dff2ff;
+  min-height: 44px;
+  color: #e6f4ff;
+}
+
+.rpg-cmd-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.rpg-cmd-btn {
+  padding: 6px 4px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-main);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.rpg-cmd-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: rgba(99, 210, 255, 0.16);
+}
+
+.rpg-cmd-btn.active {
+  background: rgba(99, 210, 255, 0.24);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.rpg-cmd-btn.surge-ready {
+  background: linear-gradient(90deg, rgba(255, 179, 71, 0.35), rgba(255, 112, 224, 0.35));
+  border-color: #ffe57f;
+  color: #fff5b8;
+  animation: divinePulse 1.4s ease-in-out infinite;
 }
 
 .moves-grid {

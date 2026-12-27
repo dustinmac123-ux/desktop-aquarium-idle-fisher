@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'self'" />
+  <title>Abyssal Trawler — Desktop Aquarium Idle-Fisher</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="mode-strip">
+  <!-- Subtle ambient backdrop when viewed in a full browser window in Strip Mode -->
+  <div id="strip-backdrop" class="strip-backdrop">
+    <div class="strip-backdrop-hint">
+      <div class="hint-title">Abyssal Trawler — Desktop Companion Mode</div>
+      <div class="hint-sub">Dock this window along the bottom of your monitor while you work, or click <strong>Expand</strong> for full-screen aquarium view.</div>
+    </div>
+  </div>
+
+  <!-- Main Companion Dock Shell -->
+  <div id="app" class="app-shell">
+    <!-- Compact Minimalist Header Bar -->
+    <header class="hud-bar">
+      <div class="hud-left">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span class="brand-title">ABYSSAL TRAWLER</span>
+        </div>
+        <div class="stat-pill coins-pill" title="Sand Dollars">
+          <span class="pill-icon">🐚</span>
+          <span id="ui-coins">0</span>
+          <span id="ui-income" class="sub-stat">+0/m</span>
+        </div>
+        <div class="stat-pill" title="Fish in Bucket">
+          <span class="pill-icon">🪣</span>
+          <span id="ui-bucket-count">0</span>
+        </div>
+        <div class="stat-pill" title="Aquarium Residents">
+          <span class="pill-icon">🐠</span>
+          <span id="ui-tank-count">0/6</span>
+        </div>
+      </div>
+
+      <!-- Depth Zone Selector -->
+      <div class="zone-switcher" id="ui-zones"></div>
+
+      <!-- Drawer Tabs & Controls -->
+      <div class="hud-right">
+        <button class="nav-btn" data-panel="bucket" title="Catch Bucket">🪣 Bucket</button>
+        <button class="nav-btn" data-panel="upgrades" title="Boat & Net Upgrades">⚙️ Gear</button>
+        <button class="nav-btn" data-panel="decor" title="Decorate Aquarium">🌿 Decor</button>
+        <button class="nav-btn" data-panel="trade" title="Trade with Friends & Sailors">🍾 Trade</button>
+        <button class="nav-btn" data-panel="breed" title="Aquarium Fish Breeding & Hatchery">🥚 Breed</button>
+        <button class="nav-btn" data-panel="battle" title="Tank Fish Battle Arena">⚔️ Battle</button>
+        <button class="nav-btn" data-panel="guide" title="Deep-Sea Field Guide">📖 Guide</button>
+        <span class="hud-divider"></span>
+        <button class="icon-btn" id="btn-audio" title="Toggle Cozy Audio">🔇</button>
+        <button class="icon-btn" id="btn-mode" title="Toggle Dock Strip / Full View">⤢</button>
+      </div>
+    </header>
+
+    <!-- Dual Live Pixel Canvases: Ocean Trawler (Left) + Decorated Aquarium (Right) -->
+    <main class="stage">
+      <section class="pane ocean-pane">
+        <canvas id="ocean-canvas"></canvas>
+        <div class="pane-tag ocean-tag">
+          <span id="ui-zone-label">Sunlit Shallows · 0–120m</span>
+          <span class="pane-hint">Click water to drop glowing chum ✨</span>
+        </div>
+        <div id="catch-toast-layer" class="toast-layer"></div>
+      </section>
+
+      <div class="stage-splitter" title="Live Trawler | Personal Aquarium"></div>
+
+      <section class="pane tank-pane">
+        <canvas id="tank-canvas"></canvas>
+        <div class="pane-tag tank-tag">
+          <span>Personal Aquarium</span>
+          <span id="ui-tank-hint" class="pane-hint">Drag decor to arrange</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- Slide-Over Cozy Drawer for Bucket / Upgrades / Decor / Trade / Guide -->
+    <aside id="drawer" class="drawer hidden">
+      <div class="drawer-header">
+        <h2 id="drawer-title">Drawer</h2>
+        <div id="drawer-actions" class="drawer-actions"></div>
+        <button id="drawer-close" class="icon-btn" title="Close (Esc)">✕</button>
+      </div>
+      <div id="drawer-body" class="drawer-body"></div>
+    </aside>
+  </div>
+
+  <!-- Welcome Back / Offline Progress Banner -->
+  <div id="offline-modal" class="modal hidden">
+    <div class="modal-card">
+      <h3>⚓ Welcome Back, Captain!</h3>
+      <p id="offline-text"></p>
+      <button id="offline-ok" class="primary-btn">Collect Haul</button>
+    </div>
+  </div>
+
+  <!-- Floating Hover Tooltip for Swimming Fish -->
+  <div id="fish-tooltip" class="fish-tooltip hidden"></div>
+
+  <script src="src/data.js"></script>
+  <script src="src/sprites.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/battle.js"></script>
+  <script src="src/breeding.js"></script>
+  <script src="src/game.js"></script>
+</body>
+</html>

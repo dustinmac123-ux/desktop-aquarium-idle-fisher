@@ -2,7 +2,7 @@
 
 **🎮 Play Live in Your Browser:** https://dustinmac123-ux.github.io/desktop-aquarium-idle-fisher/
 
-A charming, minimalist **bottom-of-screen desktop companion game** built in pure HTML5 Canvas, CSS, and vanilla JavaScript (zero dependencies, zero build step). Watch a tiny pixelated trawler cruise across pixel waves netting bizarre deep-sea creatures while you work, decorate a live aquarium, breed mutated hatchlings, battle with your tank fish, and trade catches with friends!
+A charming, minimalist **bottom-of-screen desktop companion game** built in pure HTML5 Canvas, CSS, and vanilla JavaScript (zero dependencies, zero build step). Watch a tiny pixelated trawler cruise across pixel waves netting bizarre deep-sea creatures while you work, decorate a live aquarium, breed mutated hatchlings, battle Pokémon/Digimon-style with your tank fish, and trade catches with friends!
 
 ---
 
@@ -11,7 +11,7 @@ A charming, minimalist **bottom-of-screen desktop companion game** built in pure
 ### 🚤 Bottom-of-Screen Desktop Companion & Full View
 - **Dock Strip Mode**: Sits cleanly along the bottom of your monitor while you work, with your **Live Ocean Trawler** on the left and your **Personal Aquarium** on the right.
 - **Full Aquarium Toggle (`⤢`)**: Expand to full-window height anytime.
-- **Idle + Cozy Active Play**: Your boat automatically trolls and catches fish (with offline progress while you're away), or click anywhere in the water to drop **glowing chum (`✨`)**.
+- **Idle + Cozy Active Play**: Your boat automatically trolls and catches fish (with offline progress while you're away), or click the water to drop **tiered glowing chum** (with a balanced cooldown timer, live duration ring, and natural fish drift).
 
 ### 🐟 48 Pixel-Art Deep-Sea Species & 7 Color-Coded Tiers
 Explore 4 unlockable ocean depth zones (**Sunlit Shallows**, **Twilight Drift**, **Midnight Abyss**, and **Hadal Trench**) across 7 color-coded rarity tiers:
@@ -23,14 +23,23 @@ Explore 4 unlockable ocean depth zones (**Sunlit Shallows**, **Twilight Drift**,
 - **Legendary** (Gold) — *Sunburst Sea-Koi, Moonstone Cuttle, Teacup Kraken, Glass-Bell Leviathan*
 - **Divine** (Prismatic Magenta) — *Seraph Manta, Starlight Pygmy Whale, Eclipse Leviathan, Aether World-Koi*
 
-Every fish also rolls realistic **length (`cm`)**, **weight (`g` / `kg`)** that directly boosts sale value, **Trophy ★** sizes, **Shiny ✨** variants, and **hover tooltips** showing full stats right over the live canvas.
+Every fish rolls realistic **length (`cm`)**, **weight (`g` / `kg`)** that directly boosts sale value, **Trophy ★** sizes, **Shiny ✨** variants, and **hover tooltips** showing full stats right over the live canvas.
 
 ### 🧬 16 Unique Fish Mutations & Abilities
 Caught and bred fish have a chance to roll one of **16 mutations** — *Bioluminescent, Gilded, Armored, Venomous, Voltaic, Crystalline, Spectral, Volcanic, Abyssal, Colossal, Miniature, Prismatic, Frostbitten, Vampiric, Chrono,* and *Celestial* — each with a pulsing aura, passive buffs, and active battle abilities.
 
-### ⚔️ Pokémon-Style Tank Fish Battles (`⚔️ Battle`)
-- Battle **Wild Deep-Sea Encounters** (with wild recruiting!) or **Rival Sailor Duels** using the fish swimming in your Personal Aquarium.
-- Elemental ocean type matchups (**💧 Tide > 🌑 Abyss > ✨ Astral > ⚡ Lume > 💧 Tide**, plus neutral tanky **🔩 Junk**), 4 signature moves per type, party switching, HP/XP bars, and persistent Battle Leveling.
+### ⚔️ Pokémon / Digimon RPG Aquarium Battle Arena (`⚔️ Battle`)
+- **4-Command RPG Menu**: **`⚔️ Fight`**, **`🎒 Bag`**, **`🐠 Party`**, and **`⚡ Digi-Surge`**.
+- **⚡ Digi-Surge Mega-Evolution**: Fill the Surge Gauge (`0–100%`) as you battle, then trigger **`⚡ SURGE!`** to temporarily **Mega-Evolve** your fish (`⚡MEGA <FishName>`) with a golden aura, enlarged sprite, `+30% HP` burst, status cure, Ult reset, and `+40% ATK / +35% DEF`.
+- **🎒 RPG Bag & Mid-Battle Catching**: Use **🐟 Fish Treats** (heal & cure status), **🧪 Surge Tonics** (`+55%` Surge & Ult reset), or throw **🕸️ Net Balls** / **🌟 Golden Nets** to catch wild challengers mid-battle (lower HP & status effects raise live `%` catch odds!).
+- **Elemental Types & Status Effects**: **💧 Tide > 🌑 Abyss > ✨ Astral > ⚡ Lume > 💧 Tide** (plus neutral tanky **🔩 Junk**), with **⚡ Paralyzed**, **☠️ Poisoned**, and **🔥 Burned** statuses, floating damage popups, and screen-shake.
+- **Multi-Fish Rival Sailor Duels**: Challenge *Capt. Barnaby*, *Diver Maris*, *Old Pip*, and *Biologist Lumi* in 2–3 fish team battles for big coin & XP payouts.
+
+### 🏪 Finley's Shop: 15 Fish-Inspired TMs / HMs / TRs & 6 Chum Tiers (`🏪 Shop`)
+- **💿 TMs (Reusable `∞`)**: *Carp-et Bomb, Passive-Aggressive Bubble, Existential Glow, Wet Slap of Disappointment, Spa Day Plankton, Abyssal Side-Eye*
+- **📘 HMs (Reusable Classics `∞`)**: *Surf's Up, Nerd · Dive (Too Deep) · Flash (My Lantern) · Whirlpool of Regret*
+- **🔥 TRs (1-Use Heavy Ultimates + 10%-off 3-Packs)**: *Krill Issue, Salmon-ella Slam, Bass Drop, Cod Almighty, Filet Mignon-ster*
+- **✨ 6 Color-Coded Chum Tiers**: *Breadcrumbs (Free `∞`), Shrimp Pellets, Biolume Paste, Mutagen Krill, Gilded Caviar,* and *Divine Aether Nectar* — plus a quick-switch pill on the Ocean pane.
 
 ### 🥚 Aquarium Breeding & Egg Hatchery (`🥚 Breed`)
 - Pair any two non-trash fish in your Aquarium to incubate glowing eggs (up to 5 slots with upgrades).
@@ -82,14 +91,14 @@ Then open **http://127.0.0.1:8765** in your browser and dock the window along th
 ```text
 desktop-aquarium-idle-fisher/
 ├── index.html           # Main app shell & CSP header
-├── style.css            # Pixel-art cozy companion & drawer styles
+├── style.css            # Pixel-art cozy companion, RPG battle & drawer styles
 ├── launch-companion.sh  # Localhost-only Python HTTP server launcher
 ├── README.md
 └── src/
-    ├── data.js          # 48 species, 7 tiers, 16 mutations, 9 upgrades, 12 skills, 20 decor items
+    ├── data.js          # 48 species, 7 tiers, 16 mutations, 6 chums, 15 discs, 9 upgrades, 12 skills, 20 decor items
     ├── sprites.js       # Procedural hand-crafted pixel-art sprite renderer
-    ├── audio.js         # Pure Web Audio API cozy SFX synthesizer
-    ├── battle.js        # Turn-based Pokémon-style Aquarium Battle Arena
+    ├── audio.js         # Pure Web Audio API cozy & retro battle SFX synthesizer
+    ├── battle.js        # Pokémon/Digimon RPG Aquarium Battle Arena & Move Tutor
     ├── breeding.js      # Aquarium fish breeding & egg hatchery
-    └── game.js          # Core simulation loop, canvas rendering, save/load & UI
+    └── game.js          # Core simulation loop, canvas rendering, Shop, save/load & UI
 ```

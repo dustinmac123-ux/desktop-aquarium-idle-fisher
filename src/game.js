@@ -291,7 +291,8 @@
     const waterChum = getActiveWaterChum();
     const chumBoost = waterChum ? waterChum.rarityBoost : 0;
     const chumDivBoost = waterChum ? waterChum.divineBoost : 0;
-    const luckBoost = netLvl * 0.22 + lureLvl * 0.12 + chumBoost;
+    const bloodBoost = bloodEvent.active ? 0.85 : 0;
+    const luckBoost = netLvl * 0.22 + lureLvl * 0.12 + chumBoost + bloodBoost;
 
     let totalW = 0;
     const weighted = pool.map(sp => {
@@ -503,6 +504,24 @@
   let autoChumTimer = 10;
   let chumCooldown = 0;       // Remaining cooldown seconds before next manual chum drop
   let lastChumUiSec = -1;
+
+  // Random "Blood Tide Frenzy" Event (Crimson sky + continuous rapid net haul!)
+  let bloodEvent = {
+    active: false,
+    remaining: 0,
+    blend: 0,                                  // 0..1 smooth sky/water red tint
+    nextIn: 95 + Math.random() * 115,          // Random 1.5–3.5 min until first event
+    frenzyCatchTimer: 0
+  };
+  const eventBannerEl = document.getElementById('ui-event-banner');
+
+  function startBloodTideEvent(durationSec = 20) {
+    bloodEvent.active = true;
+    bloodEvent.remaining = durationSec;
+    bloodEvent.frenzyCatchTimer = 0.25;
+    AUDIO.playVictory();
+    showInfoToast('🔴 <strong style="color:#ff5c77">BLOOD TIDE FRENZY!</strong> The sky turns crimson — your net is hauling nonstop!', '#ff5c77');
+  }
 
   function spawnOceanFish() {
     const sp = rollSpeciesForZone(state.zoneIndex);
@@ -1022,6 +1041,54 @@
     boat.netY += (targetNetY - boat.netY) * Math.min(1, dt * 3.5);
     if (boat.haulCooldown > 0) boat.haulCooldown -= dt;
 
+    // 2.5 Random Blood Tide Frenzy Event Timer & Continuous Net Haul
+    if (bloodEvent.active) {
+      bloodEvent.remaining -= dt;
+      bloodEvent.blend = Math.min(1, bloodEvent.blend + dt * 1.4);
+      if (eventBannerEl) {
+        eventBannerEl.classList.remove('hidden');
+        eventBannerEl.textContent = `🔴 BLOOD TIDE FRENZY · ${Math.max(1, Math.ceil(bloodEvent.remaining))}s`;
+      }
+      // Continually haul fish directly into the net during the Crimson Sky event!
+      bloodEvent.frenzyCatchTimer -= dt;
+      if (bloodEvent.frenzyCatchTimer <= 0) {
+        bloodEvent.frenzyCatchTimer = 0.55;
+        const sp = rollSpeciesForZone(state.zoneIndex);
+        const caught = createFishInstance(sp.id);
+        recordDiscovery(caught);
+        state.totalCaught++;
+        const bCap = getBucketCapacity();
+        if (state.bucket.length < bCap) state.bucket.unshift(caught);
+        else state.coins += getSellValue(caught);
+        AUDIO.playCatch(sp.rarity, caught.shiny);
+        showCatchToast(caught);
+        for (let k = 0; k < 8; k++) {
+          oceanParticles.push({
+            x: boat.netX,
+            y: boat.netY,
+            vx: (Math.random() - 0.5) * 80,
+            vy: (Math.random() - 0.5) * 80,
+            life: 0.65 + Math.random() * 0.35,
+            color: k % 2 === 0 ? '#ff4d6d' : '#ffe57f',
+            size: 3
+          });
+        }
+        updateHudNumbers();
+        if (activePanel === 'bucket' || activePanel === 'guide') renderDrawer();
+      }
+      if (bloodEvent.remaining <= 0) {
+        bloodEvent.active = false;
+        bloodEvent.nextIn = 150 + Math.random() * 140; // Next random Blood Tide in 2.5–4.8 min
+        if (eventBannerEl) eventBannerEl.classList.add('hidden');
+      }
+    } else {
+      bloodEvent.blend = Math.max(0, bloodEvent.blend - dt * 0.9);
+      bloodEvent.nextIn -= dt;
+      if (bloodEvent.nextIn <= 0) {
+        startBloodTideEvent(18 + Math.floor(Math.random() * 6));
+      }
+    }
+
     // 3. Chum cooldown & spots + Auto-Chum Skill
     if (chumCooldown > 0) {
       chumCooldown = Math.max(0, chumCooldown - dt);
@@ -1058,12 +1125,12 @@
     }
 
     // 4. Spawn & Move Ocean Fish
-    const targetFishCount = 7 + state.upgrades.lantern * 2 + (chumSpots.length ? 3 : 0);
-    if (oceanFish.length < targetFishCount && Math.random() < dt * 1.4) {
+    const targetFishCount = 7 + state.upgrades.lantern * 2 + (chumSpots.length ? 3 : 0) + (bloodEvent.active ? 6 : 0);
+    if (oceanFish.length < targetFishCount && Math.random() < dt * (bloodEvent.active ? 4.5 : 1.4)) {
       spawnOceanFish();
     }
 
-    const netR = getNetRadius();
+    const netR = getNetRadius() + (bloodEvent.active ? 16 : 0);
     for (let i = oceanFish.length - 1; i >= 0; i--) {
       const f = oceanFish[i];
       f.phase += dt * 4;
@@ -1155,7 +1222,7 @@
         }
 
         oceanFish.splice(i, 1);
-        boat.haulCooldown = Math.max(0.7, 2.2 - state.upgrades.engine * 0.16);
+        boat.haulCooldown = bloodEvent.active ? 0.15 : Math.max(0.7, 2.2 - state.upgrades.engine * 0.16);
         updateHudNumbers();
         if (activePanel === 'bucket' || activePanel === 'guide') renderDrawer();
         continue;
@@ -1267,12 +1334,35 @@
     const zone = ZONES[state.zoneIndex] || ZONES[0];
     const waterTop = Math.floor(oceanH * 0.28);
 
-    // Sky
+    // Sky (smoothly shifts crimson during Blood Tide Frenzy!)
     const skyGrad = oceanCtx.createLinearGradient(0, 0, 0, waterTop);
     skyGrad.addColorStop(0, zone.skyTop);
     skyGrad.addColorStop(1, '#1c3352');
     oceanCtx.fillStyle = skyGrad;
     oceanCtx.fillRect(0, 0, oceanW, waterTop);
+
+    if (bloodEvent.blend > 0.01) {
+      oceanCtx.save();
+      oceanCtx.globalAlpha = bloodEvent.blend * 0.88;
+      const redSky = oceanCtx.createLinearGradient(0, 0, 0, waterTop);
+      redSky.addColorStop(0, '#3d0814');
+      redSky.addColorStop(0.55, '#8a1428');
+      redSky.addColorStop(1, '#d6334c');
+      oceanCtx.fillStyle = redSky;
+      oceanCtx.fillRect(0, 0, oceanW, waterTop);
+      // Glowing Blood Moon on the horizon
+      const moonX = oceanW * 0.82;
+      const moonY = Math.max(18, waterTop * 0.48);
+      oceanCtx.fillStyle = '#ff4d6d';
+      oceanCtx.beginPath();
+      oceanCtx.arc(moonX, moonY, 16, 0, Math.PI * 2);
+      oceanCtx.fill();
+      oceanCtx.fillStyle = '#ff9eb0';
+      oceanCtx.beginPath();
+      oceanCtx.arc(moonX - 3, moonY - 3, 10, 0, Math.PI * 2);
+      oceanCtx.fill();
+      oceanCtx.restore();
+    }
 
     // Tiny pixel stars
     oceanCtx.fillStyle = 'rgba(230, 245, 255, 0.55)';
@@ -1289,6 +1379,17 @@
     wGrad.addColorStop(1, zone.waterBot);
     oceanCtx.fillStyle = wGrad;
     oceanCtx.fillRect(0, waterTop, oceanW, oceanH - waterTop);
+
+    if (bloodEvent.blend > 0.01) {
+      oceanCtx.save();
+      oceanCtx.globalAlpha = bloodEvent.blend * 0.28;
+      const redWater = oceanCtx.createLinearGradient(0, waterTop, 0, oceanH);
+      redWater.addColorStop(0, '#c91836');
+      redWater.addColorStop(1, '#2b0510');
+      oceanCtx.fillStyle = redWater;
+      oceanCtx.fillRect(0, waterTop, oceanW, oceanH - waterTop);
+      oceanCtx.restore();
+    }
 
     // Subtle bioluminescent snow / plankton motes
     oceanCtx.fillStyle = zone.accent;
@@ -1328,12 +1429,12 @@
     oceanCtx.quadraticCurveTo((sternX + boat.netX) / 2, boat.netY - 12, boat.netX, boat.netY);
     oceanCtx.stroke();
 
-    // Draw Pixel Net
-    const netR = getNetRadius();
+    // Draw Pixel Net (glows crimson-gold during Blood Tide Frenzy!)
+    const netR = getNetRadius() + (bloodEvent.active ? 16 : 0);
     oceanCtx.save();
     oceanCtx.translate(Math.round(boat.netX), Math.round(boat.netY));
-    oceanCtx.fillStyle = 'rgba(99, 210, 255, 0.12)';
-    oceanCtx.strokeStyle = 'rgba(170, 230, 255, 0.65)';
+    oceanCtx.fillStyle = bloodEvent.active ? 'rgba(255, 77, 109, 0.26)' : 'rgba(99, 210, 255, 0.12)';
+    oceanCtx.strokeStyle = bloodEvent.active ? 'rgba(255, 160, 180, 0.9)' : 'rgba(170, 230, 255, 0.65)';
     oceanCtx.lineWidth = 1.5;
     oceanCtx.beginPath();
     oceanCtx.arc(0, 0, netR * 0.65, 0, Math.PI * 2);

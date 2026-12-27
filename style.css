@@ -292,6 +292,24 @@ body.mode-full .app-shell {
   color: rgba(186, 218, 240, 0.65);
 }
 
+.event-banner {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(140, 18, 36, 0.88);
+  border: 1px solid #ff5c77;
+  color: #ffd6de;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  box-shadow: 0 0 12px rgba(255, 68, 96, 0.7);
+  animation: divinePulse 1.1s ease-in-out infinite;
+}
+
+.event-banner.hidden {
+  display: none;
+}
+
 .chum-pill {
   position: absolute;
   bottom: 10px;

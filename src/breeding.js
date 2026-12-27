@@ -82,6 +82,14 @@ window.FISH_BREEDING = (() => {
     };
   }
 
+  function getMutationInheritOdds(fishA, fishB, state) {
+    const pMuts = [fishA.mutation, fishB.mutation].filter(Boolean);
+    const mutagenBonus = (state && hasSkill(state, 'mutagen')) ? 0.15 : 0;
+    if (pMuts.length === 2) return Math.min(0.85, 0.55 + mutagenBonus);
+    if (pMuts.length === 1) return Math.min(0.75, 0.35 + mutagenBonus);
+    return 0;
+  }
+
   function createEgg(fishA, fishB, ctxApi) {
     const state = ctxApi.state;
     const { species, mutated } = rollOffspringSpecies(fishA, fishB, state);
@@ -94,10 +102,11 @@ window.FISH_BREEDING = (() => {
     const sec = calcIncubationSec(fishA, fishB, state);
     const rar = RARITIES[species.rarity] || RARITIES.common;
 
-    // Mutation inheritance (35% if 1 parent mutated, 55% if both, or 15% fresh random mutation!)
+    // Mutation inheritance (35%/50% if 1 parent mutated, 55%/70% if both, or 15%/25% fresh random mutation!)
     let mutation = null;
     const pMuts = [fishA.mutation, fishB.mutation].filter(Boolean);
-    if (pMuts.length > 0 && Math.random() < (pMuts.length === 2 ? 0.55 : 0.35)) {
+    const inheritChance = getMutationInheritOdds(fishA, fishB, state);
+    if (pMuts.length > 0 && Math.random() < inheritChance) {
       mutation = pMuts[Math.floor(Math.random() * pMuts.length)];
     } else if (Math.random() < (hasSkill(state, 'mutagen') ? 0.25 : 0.15)) {
       mutation = MUTATIONS[Math.floor(Math.random() * MUTATIONS.length)].id;
@@ -188,15 +197,23 @@ window.FISH_BREEDING = (() => {
       const cost = calcBreedCost(fishA, fishB);
       const shinyPct = Math.round(getShinyOdds(fishA, fishB, state) * 100);
       const mutPct = (fishA.speciesId === fishB.speciesId ? 15 : 22) + (hasSkill(state, 'mutagen') ? 15 : 0);
+      const inheritPct = Math.round(getMutationInheritOdds(fishA, fishB, state) * 100);
+      const randomMutPct = hasSkill(state, 'mutagen') ? 25 : 15;
+      const pMutNames = [fishA.mutation, fishB.mutation]
+        .filter(Boolean)
+        .map(id => getMutationById(id)?.name)
+        .filter(Boolean);
+      const uniqueMutNames = [...new Set(pMutNames)];
       const hatchSec = calcIncubationSec(fishA, fishB, state);
       const canBreed = state.eggs.length < maxEggs && state.coins >= cost;
 
       const makeOpts = (selectedUid, excludeUid) => breedable.map(f => {
         const sp = getSpeciesById(f.speciesId);
         const rar = RARITIES[sp.rarity] || RARITIES.common;
+        const m = getMutationById(f.mutation);
         const disabled = f.uid === excludeUid ? 'disabled' : '';
         const sel = f.uid === selectedUid ? 'selected' : '';
-        return `<option value="${f.uid}" ${sel} ${disabled}>${f.shiny ? '✨ ' : ''}${sp.name} [${rar.label}] Lv.${f.level || 1}</option>`;
+        return `<option value="${f.uid}" ${sel} ${disabled}>${f.shiny ? '✨ ' : ''}${sp.name}${m ? ` [🧬${m.name}]` : ''} [${rar.label}] Lv.${f.level || 1}</option>`;
       }).join('');
 
       pairCard.innerHTML = `
@@ -207,9 +224,14 @@ window.FISH_BREEDING = (() => {
           <select id="sel-parent-b" class="text-input">${makeOpts(parentBId, parentAId)}</select>
         </div>
         <div class="card-sub">
-          ✨ Shiny Odds: <strong style="color:#ffe57f">${shinyPct}%</strong> ·
-          🧬 Tier-Up Mutation: <strong style="color:#c278ff">${mutPct}%</strong> ·
-          ⏱️ ${hatchSec}s
+          ✨ Shiny: <strong style="color:#ffe57f">${shinyPct}%</strong> ·
+          ⬆️ Tier-Up: <strong style="color:#c278ff">${mutPct}%</strong> ·
+          ⏱️ ${hatchSec}s<br/>
+          🧬 Mutation Pass-On: ${
+            uniqueMutNames.length > 0
+              ? `<strong style="color:#5effea">${inheritPct}%</strong> to inherit <strong>${uniqueMutNames.join(' / ')}</strong> (+${randomMutPct}% random)`
+              : `<strong style="color:#5effea">${randomMutPct}%</strong> random mutation (pair mutated parents for 35%–70% pass-on!)`
+          }
         </div>
         <div class="btn-row" style="margin-top:2px;">
           <button id="btn-start-breed" class="${canBreed ? 'primary-btn' : 'btn'}" ${canBreed ? '' : 'disabled'}>
@@ -269,6 +291,7 @@ window.FISH_BREEDING = (() => {
           <div class="card-title">
             <span style="color:${egg.color}">${ready ? '✨ Ready to Hatch!' : 'Incubating Egg'}</span>
             ${egg.shiny ? '<span class="badge" style="color:#ffe57f">✨ Glowing</span>' : ''}
+            ${egg.mutation ? `<span class="badge" style="color:${egg.color}">🧬 Mutated</span>` : ''}
           </div>
           <div class="card-sub">${egg.parentNames}</div>
           <div class="hp-bar-wrap" style="margin-top:5px;">

@@ -650,6 +650,64 @@ window.FISH_DATA = (() => {
     }
   ];
 
+  // 10 Unlockable Pixel-Art Boats with Unique Passive Bonuses
+  const BOATS = [
+    {
+      id: 'trawler', name: 'Cozy Trawler', cost: 0, glow: '#ffe57f',
+      speedMult: 1.0, netBonus: 0, luckBonus: 0, sellMult: 1.0, tankMult: 1.0, shinyBonus: 0, mutBonus: 0,
+      desc: 'Your trusty starter trawler with a warm harbor lantern.'
+    },
+    {
+      id: 'sampan', name: 'Bamboo Sampan', cost: 150, glow: '#a8ffcf',
+      speedMult: 1.12, netBonus: 2, luckBonus: 0.12, sellMult: 1.0, tankMult: 1.0, shinyBonus: 0.01, mutBonus: 0,
+      desc: '+12% Speed · +12% Luck · Nimble woven-roof coastal glider.'
+    },
+    {
+      id: 'skiff', name: 'Lobster Skiff', cost: 380, glow: '#7cf5ff',
+      speedMult: 1.15, netBonus: 6, luckBonus: 0.15, sellMult: 1.10, tankMult: 1.0, shinyBonus: 0.01, mutBonus: 0.01,
+      desc: '+15% Speed · +6 Net Size · +10% Sell Value.'
+    },
+    {
+      id: 'steamboat', name: 'Brass Steamboat', cost: 850, glow: '#ffcf6b',
+      speedMult: 1.24, netBonus: 8, luckBonus: 0.22, sellMult: 1.15, tankMult: 1.05, shinyBonus: 0.02, mutBonus: 0.02,
+      desc: '+24% Speed · +15% Sell Value · Twin-stack brass paddle-steamer.'
+    },
+    {
+      id: 'longship', name: 'Viking Longship', cost: 1600, glow: '#ff7b54',
+      speedMult: 1.28, netBonus: 12, luckBonus: 0.30, sellMult: 1.18, tankMult: 1.10, shinyBonus: 0.02, mutBonus: 0.03,
+      desc: '+28% Speed · +12 Net Size · +18% Sell · Dragon-prow raider!'
+    },
+    {
+      id: 'research_sub', name: 'Research Sub', cost: 2900, glow: '#ffe57f',
+      speedMult: 1.25, netBonus: 14, luckBonus: 0.45, sellMult: 1.20, tankMult: 1.12, shinyBonus: 0.04, mutBonus: 0.06,
+      desc: '+45% Luck · +6% Mutation 🧬 · Abyssal sonar cruiser.'
+    },
+    {
+      id: 'galleon', name: 'Pirate Galleon', cost: 5200, glow: '#ffb347',
+      speedMult: 1.32, netBonus: 16, luckBonus: 0.55, sellMult: 1.35, tankMult: 1.20, shinyBonus: 0.05, mutBonus: 0.05,
+      desc: '+35% Sell Value · +20% Tank Coins · Gold-trimmed treasure brig.'
+    },
+    {
+      id: 'catamaran', name: 'Biolume Catamaran', cost: 8800, glow: '#5effea',
+      speedMult: 1.42, netBonus: 18, luckBonus: 0.70, sellMult: 1.30, tankMult: 1.22, shinyBonus: 0.10, mutBonus: 0.07,
+      desc: '+42% Speed · +10% Shiny ✨ · Neon twin-hull deep glider.'
+    },
+    {
+      id: 'ghost_ship', name: 'Phantom Galleon', cost: 14500, glow: '#5ee39a',
+      speedMult: 1.45, netBonus: 22, luckBonus: 0.95, sellMult: 1.40, tankMult: 1.25, shinyBonus: 0.10, mutBonus: 0.12,
+      desc: '+95% Luck · +12% Mutation 🧬 · +10% Shiny ✨ · Spectral mist ship.'
+    },
+    {
+      id: 'aether_yacht', name: 'Aether Star-Cruiser', cost: 25000, glow: '#ff70e0',
+      speedMult: 1.55, netBonus: 28, luckBonus: 1.30, sellMult: 1.55, tankMult: 1.35, shinyBonus: 0.14, mutBonus: 0.14,
+      desc: '+55% Speed · +28 Net · +130% Luck · +55% Sell · Mythic starlight vessel!'
+    }
+  ];
+
+  function getBoatById(id) {
+    return BOATS.find(b => b.id === id) || BOATS[0];
+  }
+
   // Gear Upgrade Groups
   const UPGRADE_GROUPS = [
     { id: 'boat', label: '🚤 Boat',          color: '#63d2ff' },
@@ -1033,6 +1091,7 @@ window.FISH_DATA = (() => {
     TIER_ORDER,
     RARITIES,
     SPECIES,
+    BOATS,
     UPGRADE_GROUPS,
     UPGRADES,
     SKILL_BRANCHES,
@@ -1045,6 +1104,7 @@ window.FISH_DATA = (() => {
     TANK_THEMES,
     SAILORS,
     getSpeciesById,
+    getBoatById,
     getMutationById,
     getChumById,
     getMoveDiscById,

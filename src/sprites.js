@@ -1018,25 +1018,150 @@ window.SPRITES = (() => {
     }
   };
 
-  // Tiny cozy trawler boat sprite (facing RIGHT)
-  const BOAT_ART = {
-    pal: {
-      w: '#8c5332', d: '#59311c', r: '#d94e4e', c: '#f2e8cf',
-      g: '#ffe57f', m: '#9eb3c2', k: '#2d3a4b', s: '#ff8a5b'
+  // 10 Hand-Crafted Pixel-Art Boats (facing RIGHT)
+  const BOATS_ART = {
+    trawler: {
+      pal: { w: '#8c5332', d: '#59311c', r: '#d94e4e', c: '#f2e8cf', g: '#ffe57f', m: '#9eb3c2', k: '#2d3a4b' },
+      grid: [
+        '..........m.........',
+        '..........m.........',
+        '......kk..m...g.....',
+        '......kk..m..ggg....',
+        '.....cccccm...g.....',
+        '.....ckkccm.........',
+        '.....cccccm.........',
+        '..rrrrrrrrrrrrrrrr..',
+        '.rwwwwwwwwwwwwwwwwr.',
+        '..dwwwwwwwwwwwwwwd..',
+        '...dddddddddddddd...'
+      ]
     },
-    grid: [
-      '..........m.........',
-      '..........m.........',
-      '......kk..m...g.....',
-      '......kk..m..ggg....',
-      '.....cccccm...g.....',
-      '.....ckkccm.........',
-      '.....cccccm.........',
-      '..rrrrrrrrrrrrrrrr..',
-      '.rwwwwwwwwwwwwwwwwr.',
-      '..dwwwwwwwwwwwwwwd..',
-      '...dddddddddddddd...'
-    ]
+    sampan: {
+      pal: { w: '#b88b4a', d: '#7a5724', b: '#e0c082', g: '#a8ffcf', m: '#5c4018', r: '#d9534f' },
+      grid: [
+        '....................',
+        '....................',
+        '.....bbbbbb.........',
+        '....bwwwwwwb...g....',
+        '....bmmmmmmb..ggg...',
+        '....bwwwwwwb...g....',
+        '..rrrrrrrrrrrrrr....',
+        '.bwwwwwwwwwwwwwwwwb.',
+        '..dwwwwwwwwwwwwwwd..',
+        '...dddddddddddddd...'
+      ]
+    },
+    skiff: {
+      pal: { w: '#e6f2fa', d: '#9fb8cc', t: '#2ec4b6', k: '#1c3b57', g: '#7cf5ff', m: '#cbd2d9' },
+      grid: [
+        '...........m........',
+        '...........m..g.....',
+        '......wwww.m.ggg....',
+        '......wkkw.m..g.....',
+        '......wwww.m........',
+        '..tttttttttttttttt..',
+        '.twwwwwwwwwwwwwwwwt.',
+        '..dwwwwwwwwwwwwwwd..',
+        '...dddddddddddddd...'
+      ]
+    },
+    steamboat: {
+      pal: { w: '#c98a32', d: '#7a4d12', b: '#f5c542', k: '#2b2d42', r: '#d94e4e', c: '#f5f0e1', g: '#ffe57f' },
+      grid: [
+        '.....kk..kk.........',
+        '.....bb..bb.........',
+        '.....kk..kk....g....',
+        '....cccccccc..ggg...',
+        '....ckkcckkc...g....',
+        '...rrrrrrrrrrrrrr...',
+        '..bwwwwwwwwwwwwwwb..',
+        '.dwwwwwwrrrwwwwwwwd.',
+        '..ddddddrrrddddddd..'
+      ]
+    },
+    longship: {
+      pal: { w: '#7a4829', d: '#4a2b18', r: '#d93838', c: '#f5f0e1', g: '#ffb347', s: '#cbd2d9' },
+      grid: [
+        '........r.c.r.......',
+        '.......rrcccrr......',
+        '.......rrcccrr....g.',
+        '.......rrcccrr...gg.',
+        '........r.c.r...gg..',
+        '..........w.....g...',
+        '.g..ssssssssssss..g.',
+        '.wwwwwwwwwwwwwwwwww.',
+        '..dwwwwwwwwwwwwwwd..',
+        '...dddddddddddddd...'
+      ]
+    },
+    research_sub: {
+      pal: { y: '#f5c542', d: '#b88616', c: '#ffe88a', w: '#7cf5ff', m: '#4a5568', g: '#fff5b8' },
+      grid: [
+        '........mm..........',
+        '.......yyyy.........',
+        '......yywwyy........',
+        '....yyyyyyyyyy..g...',
+        '..myyywwyywwyyccgg..',
+        '.mmyyyyyyyyyyyyyyy..',
+        '..mdddddddddddddd...'
+      ]
+    },
+    galleon: {
+      pal: { w: '#5c3419', d: '#361d0c', k: '#1f2430', c: '#e8eef5', g: '#ffb347', r: '#d93838' },
+      grid: [
+        '.....kk....kk.......',
+        '....kkkk..kkkk......',
+        '....kcck..kcck..g...',
+        '....kkkk..kkkk.ggg..',
+        '.....kk....kk...g...',
+        '..gggggggggggggggg..',
+        '.gwwwwwwwwwwwwwwwwg.',
+        '..dwwgwwgwwgwwgwwd..',
+        '...dddddddddddddd...'
+      ]
+    },
+    catamaran: {
+      pal: { w: '#1c2b42', d: '#0d1726', c: '#5effea', b: '#2b9ed8', g: '#80ffe8', k: '#e6f2fa' },
+      grid: [
+        '........cc..........',
+        '.......ccbc.........',
+        '......ccbbbc........',
+        '.....ccbbbbbc..g....',
+        '....ccbbbbbbbcggg...',
+        '...ccccccccccccg....',
+        '..wwwwwwwwwwwwwwww..',
+        '.cddddddddddddddddc.',
+        '..cc............cc..'
+      ]
+    },
+    ghost_ship: {
+      pal: { w: '#1c4d4a', d: '#0d2928', c: '#5ee39a', g: '#a8ffcf', m: '#2b6e65' },
+      grid: [
+        '.....cc....cc.......',
+        '....cggc..cggc......',
+        '....cggc..cggc..g...',
+        '....c.gc..c.gc.ggg..',
+        '.....cc....cc...g...',
+        '..cccccccccccccccc..',
+        '.cwwwwwwwwwwwwwwwwc.',
+        '..dwwgwwgwwgwwgwwd..',
+        '...dddddddddddddd...'
+      ]
+    },
+    aether_yacht: {
+      pal: { w: '#401c78', d: '#1f0c42', c: '#ff70e0', g: '#ffe878', s: '#80ffe8', k: '#ffffff' },
+      grid: [
+        '........gg..........',
+        '.......gccg.........',
+        '......gcskcg........',
+        '.....gcckkccg..g....',
+        '....gcccsscccgggg...',
+        '..gggggggggggggggg..',
+        '.swwwwwwwwwwwwwwwws.',
+        '..dwwcwwgwwcwwgwwd..',
+        '...dddddddddddddd...'
+      ]
+    }
   };
 
   // Aquarium decorations pixel art
@@ -1291,12 +1416,25 @@ window.SPRITES = (() => {
     return canvas;
   }
 
-  function getBoatCanvas(scale = 3) {
-    const key = `boat:${scale}`;
+  function getBoatCanvas(boatId = 'trawler', scale = 3) {
+    // Support legacy call getBoatCanvas(3)
+    if (typeof boatId === 'number') { scale = boatId; boatId = 'trawler'; }
+    const art = BOATS_ART[boatId] || BOATS_ART.trawler;
+    const key = `boat:${boatId}:${scale}`;
     if (cache.has(key)) return cache.get(key);
-    const canvas = renderGrid(BOAT_ART.grid, BOAT_ART.pal, scale, false);
+    const canvas = renderGrid(art.grid, art.pal, scale, false);
     cache.set(key, canvas);
     return canvas;
+  }
+
+  function getBoatDataUrl(boatId = 'trawler') {
+    const key = `url:boat:${boatId}`;
+    if (cache.has(key)) return cache.get(key);
+    const c = getBoatCanvas(boatId, 3);
+    if (!c) return '';
+    const url = c.toDataURL();
+    cache.set(key, url);
+    return url;
   }
 
   function getDecorCanvas(decorId, scale = 3) {
@@ -1333,6 +1471,7 @@ window.SPRITES = (() => {
   return {
     getFishCanvas,
     getBoatCanvas,
+    getBoatDataUrl,
     getDecorCanvas,
     getFishDataUrl,
     getDecorDataUrl

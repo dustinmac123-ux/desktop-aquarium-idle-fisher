@@ -3,7 +3,7 @@
 // ============================================================================
 
 (() => {
-  const { ZONES, TIER_ORDER, RARITIES, SPECIES, UPGRADE_GROUPS, UPGRADES, SKILL_BRANCHES, SKILLS, MUTATIONS, CHUM_TIERS, MOVE_DISCS, DECOR_TIERS, DECORATIONS, TANK_THEMES, SAILORS, getSpeciesById, getMutationById, getChumById, getUpgradeCost } = window.FISH_DATA;
+  const { ZONES, TIER_ORDER, RARITIES, SPECIES, BOATS, UPGRADE_GROUPS, UPGRADES, SKILL_BRANCHES, SKILLS, MUTATIONS, CHUM_TIERS, MOVE_DISCS, DECOR_TIERS, DECORATIONS, TANK_THEMES, SAILORS, getSpeciesById, getBoatById, getMutationById, getChumById, getUpgradeCost } = window.FISH_DATA;
   const SPRITES = window.SPRITES;
   const AUDIO = window.COZY_AUDIO;
 
@@ -35,6 +35,8 @@
       ],
       ownedThemes: ['sand'],
       activeTheme: 'sand',
+      ownedBoats: ['trawler'],
+      activeBoat: 'trawler',
       decorTierUnlocked: 1,
       activeChum: 'basic',
       chumStock: {},     // chumId -> remaining uses (basic is infinite)
@@ -67,6 +69,8 @@
       if (!merged.chumStock || typeof merged.chumStock !== 'object') merged.chumStock = {};
       if (!Array.isArray(merged.ownedDiscs)) merged.ownedDiscs = [];
       if (!merged.trStock || typeof merged.trStock !== 'object') merged.trStock = {};
+      if (!Array.isArray(merged.ownedBoats) || merged.ownedBoats.length === 0) merged.ownedBoats = ['trawler'];
+      if (!merged.activeBoat) merged.activeBoat = 'trawler';
       return merged;
     } catch {
       return defaultState();
@@ -125,13 +129,18 @@
     return Math.max(0.75, relBonus + massBonus);
   }
 
+  function getEquippedBoat() {
+    return getBoatById(state.activeBoat || 'trawler');
+  }
+
   function getSellValue(fish) {
     const marketMult = 1 + (state.upgrades.market || 0) * 0.15;
     const sp = getSpeciesById(fish.speciesId);
     const mut = getMutationById(fish.mutation);
     const trashMult = (sp && sp.rarity === 'trash' && hasSkill('trash_gold')) ? 3.0 : 1.0;
     const weightMult = getWeightValueMult(fish);
-    return Math.max(1, Math.round((fish.value || 1) * weightMult * marketMult * trashMult * (mut ? mut.sellMult : 1)));
+    const boatMult = getEquippedBoat().sellMult || 1.0;
+    return Math.max(1, Math.round((fish.value || 1) * weightMult * marketMult * trashMult * boatMult * (mut ? mut.sellMult : 1)));
   }
 
   function getDecorBonusMult() {
@@ -157,7 +166,8 @@
     }
     const tankLevelMult = 1 + (state.upgrades.tankCap || 0) * 0.12;
     const skillMult = hasSkill('tank_aura') ? 1.25 : 1.0;
-    return Math.round(base * getDecorBonusMult() * tankLevelMult * skillMult);
+    const boatMult = getEquippedBoat().tankMult || 1.0;
+    return Math.round(base * getDecorBonusMult() * tankLevelMult * skillMult * boatMult);
   }
 
   function getActiveWaterChum() {
@@ -172,7 +182,7 @@
 
   function getMutationChance() {
     const waterChum = getActiveWaterChum();
-    return 0.08 + ((state.upgrades.lantern || 0) >= 4 ? 0.03 : 0) + (hasSkill('mutagen') ? 0.05 : 0) + (waterChum ? waterChum.mutBonus : 0);
+    return 0.08 + ((state.upgrades.lantern || 0) >= 4 ? 0.03 : 0) + (hasSkill('mutagen') ? 0.05 : 0) + (getEquippedBoat().mutBonus || 0) + (waterChum ? waterChum.mutBonus : 0);
   }
 
   function rollRandomMutation() {
@@ -186,16 +196,16 @@
   }
 
   function getNetRadius() {
-    return 24 + (state.upgrades.net || 0) * 5;
+    return 24 + (state.upgrades.net || 0) * 5 + (getEquippedBoat().netBonus || 0);
   }
 
   function getBoatSpeed() {
-    return 32 + (state.upgrades.engine || 0) * 8;
+    return Math.round((32 + (state.upgrades.engine || 0) * 8) * (getEquippedBoat().speedMult || 1));
   }
 
   function getShinyChance() {
     const waterChum = getActiveWaterChum();
-    return 0.04 + (state.upgrades.lantern || 0) * 0.02 + (hasSkill('shiny_genes') ? 0.04 : 0) + (waterChum ? waterChum.shinyBonus : 0);
+    return 0.04 + (state.upgrades.lantern || 0) * 0.02 + (hasSkill('shiny_genes') ? 0.04 : 0) + (getEquippedBoat().shinyBonus || 0) + (waterChum ? waterChum.shinyBonus : 0);
   }
 
   // ---- Fish Weight Helpers ----
@@ -292,7 +302,8 @@
     const chumBoost = waterChum ? waterChum.rarityBoost : 0;
     const chumDivBoost = waterChum ? waterChum.divineBoost : 0;
     const bloodBoost = bloodEvent.active ? 0.85 : 0;
-    const luckBoost = netLvl * 0.22 + lureLvl * 0.12 + chumBoost + bloodBoost;
+    const boatLuck = getEquippedBoat().luckBonus || 0;
+    const luckBoost = netLvl * 0.22 + lureLvl * 0.12 + chumBoost + bloodBoost + boatLuck;
 
     let totalW = 0;
     const weighted = pool.map(sp => {
@@ -1481,17 +1492,21 @@
       drawSpriteFlipped(oceanCtx, img, f.x, f.y, f.dir < 0);
     }
 
-    // Trawler Boat
-    const boatImg = SPRITES.getBoatCanvas(3);
-    // Warm lantern glow
+    // Equipped Trawler Boat
+    const eqBoat = getEquippedBoat();
+    const boatImg = SPRITES.getBoatCanvas(eqBoat.id, 3);
+    // Warm / themed lantern glow
     const lanternX = boat.x + boat.dir * 16;
     const lGrad = oceanCtx.createRadialGradient(lanternX, boatY - 8, 2, lanternX, boatY - 8, 26 + state.upgrades.lantern * 4);
-    lGrad.addColorStop(0, 'rgba(255, 229, 127, 0.55)');
+    lGrad.addColorStop(0, eqBoat.glow || '#ffe57f');
     lGrad.addColorStop(1, 'rgba(255, 229, 127, 0)');
+    oceanCtx.save();
+    oceanCtx.globalAlpha = 0.55;
     oceanCtx.fillStyle = lGrad;
     oceanCtx.beginPath();
     oceanCtx.arc(lanternX, boatY - 8, 26 + state.upgrades.lantern * 4, 0, Math.PI * 2);
     oceanCtx.fill();
+    oceanCtx.restore();
 
     drawSpriteFlipped(oceanCtx, boatImg, boat.x, boatY, boat.dir < 0);
 
@@ -2247,11 +2262,13 @@
       const availSP = getAvailableSkillPoints();
       titleEl.textContent = gearTab === 'gear'
         ? '⚙️ Boat & Gear Upgrades'
-        : gearTab === 'chum'
-          ? '✨ Tiered Chum Bait Shop'
-          : `🌳 Skill Tree (⭐ ${availSP} SP)`;
+        : gearTab === 'boats'
+          ? `🚤 Shipyard (${state.ownedBoats.length}/${BOATS.length} Boats)`
+          : gearTab === 'chum'
+            ? '✨ Tiered Chum Bait Shop'
+            : `🌳 Skill Tree (⭐ ${availSP} SP)`;
 
-      // Sub-tab switcher: Boat Gear | Chum Shop | Skill Tree
+      // Sub-tab switcher: Boat Gear | Boats (10) | Chum | Skills
       const subTabs = document.createElement('div');
       subTabs.className = 'btn-row';
       subTabs.style.marginBottom = '2px';
@@ -2259,27 +2276,88 @@
       const gBtn = document.createElement('button');
       gBtn.className = gearTab === 'gear' ? 'primary-btn' : 'btn';
       gBtn.style.flex = '1';
-      gBtn.textContent = `⚙️ Gear (${UPGRADES.length})`;
+      gBtn.textContent = `⚙️ Gear`;
       gBtn.onclick = () => { gearTab = 'gear'; renderDrawer(); };
+
+      const bBtn = document.createElement('button');
+      bBtn.className = gearTab === 'boats' ? 'primary-btn' : 'btn';
+      bBtn.style.flex = '1';
+      bBtn.textContent = `🚤 Boats (${BOATS.length})`;
+      bBtn.onclick = () => { gearTab = 'boats'; renderDrawer(); };
 
       const cBtn = document.createElement('button');
       cBtn.className = gearTab === 'chum' ? 'primary-btn' : 'btn';
       cBtn.style.flex = '1';
-      cBtn.textContent = `✨ Chum (${CHUM_TIERS.length})`;
+      cBtn.textContent = `✨ Chum`;
       cBtn.onclick = () => { gearTab = 'chum'; renderDrawer(); };
 
       const sBtn = document.createElement('button');
       sBtn.className = gearTab === 'skills' ? 'primary-btn' : 'btn';
       sBtn.style.flex = '1';
-      sBtn.textContent = `🌳 Skills${availSP > 0 ? ` (⭐ ${availSP})` : ''}`;
+      sBtn.textContent = `🌳 Skills${availSP > 0 ? ` (${availSP})` : ''}`;
       sBtn.onclick = () => { gearTab = 'skills'; renderDrawer(); };
 
       subTabs.appendChild(gBtn);
+      subTabs.appendChild(bBtn);
       subTabs.appendChild(cBtn);
       subTabs.appendChild(sBtn);
       bodyEl.appendChild(subTabs);
 
-      if (gearTab === 'gear') {
+      if (gearTab === 'boats') {
+        const hint = document.createElement('div');
+        hint.className = 'card-sub';
+        hint.textContent = 'Unlock & equip 10 unique pixel-art vessels! Each boat changes your trawler on the waves and grants permanent passive bonuses.';
+        bodyEl.appendChild(hint);
+
+        for (const b of BOATS) {
+          const owned = state.ownedBoats.includes(b.id);
+          const equipped = state.activeBoat === b.id;
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.style.borderLeft = `3px solid ${b.glow}`;
+          card.innerHTML = `
+            <div class="card-sprite" style="width:58px"><img src="${SPRITES.getBoatDataUrl(b.id)}" style="max-width:54px; max-height:34px;" /></div>
+            <div class="card-info">
+              <div class="card-title">
+                <span style="color:${b.glow}">${b.name}</span>
+                ${equipped ? '<span class="badge" style="color:#5ee39a">Active</span>' : owned ? '<span class="badge">Owned</span>' : ''}
+              </div>
+              <div class="card-sub">${b.desc}</div>
+            </div>
+            <div class="btn-row">
+              ${equipped
+                ? `<button class="primary-btn" disabled>✓ Sailing</button>`
+                : owned
+                  ? `<button class="btn js-eq-boat">Equip</button>`
+                  : `<button class="${state.coins >= b.cost ? 'primary-btn' : 'btn'} js-buy-boat" ${state.coins < b.cost ? 'disabled' : ''}>🐚 ${b.cost.toLocaleString()}</button>`}
+            </div>
+          `;
+          const eqBtn = card.querySelector('.js-eq-boat');
+          if (eqBtn) {
+            eqBtn.onclick = () => {
+              state.activeBoat = b.id;
+              AUDIO.playPlop();
+              updateHudNumbers();
+              renderDrawer();
+              saveState();
+            };
+          }
+          const buyBtn = card.querySelector('.js-buy-boat');
+          if (buyBtn) {
+            buyBtn.onclick = () => {
+              if (state.coins < b.cost) return;
+              state.coins -= b.cost;
+              state.ownedBoats.push(b.id);
+              state.activeBoat = b.id;
+              AUDIO.playUpgrade();
+              updateHudNumbers();
+              renderDrawer();
+              saveState();
+            };
+          }
+          bodyEl.appendChild(card);
+        }
+      } else if (gearTab === 'gear') {
         for (const grp of UPGRADE_GROUPS) {
           const grpLbl = document.createElement('div');
           grpLbl.className = 'section-label';

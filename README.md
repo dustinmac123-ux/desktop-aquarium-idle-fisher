@@ -1,5 +1,7 @@
 # ⚓ Abyssal Trawler — Desktop Aquarium Idle-Fisher
 
+**🎮 Play Live in Your Browser:** https://dustinmac123-ux.github.io/desktop-aquarium-idle-fisher/
+
 A charming, minimalist **bottom-of-screen desktop companion game** built in pure HTML5 Canvas, CSS, and vanilla JavaScript (zero dependencies, zero build step). Watch a tiny pixelated trawler cruise across pixel waves netting bizarre deep-sea creatures while you work, decorate a live aquarium, breed mutated hatchlings, battle with your tank fish, and trade catches with friends!
 
 ---

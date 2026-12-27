@@ -650,10 +650,18 @@ window.FISH_DATA = (() => {
     }
   ];
 
+  // Gear Upgrade Groups
+  const UPGRADE_GROUPS = [
+    { id: 'boat', label: '🚤 Boat',          color: '#63d2ff' },
+    { id: 'line', label: '🎣 Line & Tackle', color: '#ffb347' },
+    { id: 'fish', label: '🐠 Fish & Tank',   color: '#5ee39a' }
+  ];
+
   // Boat & Gear Upgrades
   const UPGRADES = [
     {
       id: 'net',
+      group: 'line',
       name: 'Trawl Net',
       icon: '🕸️',
       desc: 'Widens net sweep, reduces Trash & boosts Rare–Divine odds.',
@@ -667,6 +675,7 @@ window.FISH_DATA = (() => {
     },
     {
       id: 'winch',
+      group: 'line',
       name: 'Depth Winch',
       icon: '⚓',
       desc: 'Unlocks deeper ocean zones & bizarre creatures.',
@@ -677,6 +686,7 @@ window.FISH_DATA = (() => {
     },
     {
       id: 'engine',
+      group: 'boat',
       name: 'Boat Engine',
       icon: '🚤',
       desc: 'Faster trolling speed & shorter haul intervals.',
@@ -690,6 +700,7 @@ window.FISH_DATA = (() => {
     },
     {
       id: 'lantern',
+      group: 'line',
       name: 'Biolume Lure',
       icon: '🏮',
       desc: 'Attracts more fish & boosts Shiny ✨ & Divine chance.',
@@ -703,6 +714,7 @@ window.FISH_DATA = (() => {
     },
     {
       id: 'tankCap',
+      group: 'fish',
       name: 'Aquarium Size',
       icon: '🐠',
       desc: 'Hold more fish in your tank (+2 slots/lvl) & boost tank coins.',
@@ -716,6 +728,7 @@ window.FISH_DATA = (() => {
     },
     {
       id: 'bucketCap',
+      group: 'boat',
       name: 'Ice Hold',
       icon: '🪣',
       desc: 'Expands Catch Bucket storage (+20 slots/lvl) for long AFK hauls.',
@@ -729,6 +742,7 @@ window.FISH_DATA = (() => {
     },
     {
       id: 'market',
+      group: 'boat',
       name: 'Fish Market',
       icon: '💰',
       desc: 'Boosts all fish sell values (+15%/lvl) when selling from Bucket.',
@@ -743,6 +757,7 @@ window.FISH_DATA = (() => {
     },
     {
       id: 'incubator',
+      group: 'fish',
       name: 'Warm Incubator',
       icon: '🌡️',
       desc: 'Faster egg hatching (-10%/lvl) & +1 Egg Slot at Lv 2 and Lv 5.',
@@ -756,6 +771,7 @@ window.FISH_DATA = (() => {
     },
     {
       id: 'dojo',
+      group: 'fish',
       name: 'Battle Dojo',
       icon: '🥊',
       desc: 'Boosts Battle XP (+20%/lvl) & Battle Coin rewards (+15%/lvl).',
@@ -1017,6 +1033,7 @@ window.FISH_DATA = (() => {
     TIER_ORDER,
     RARITIES,
     SPECIES,
+    UPGRADE_GROUPS,
     UPGRADES,
     SKILL_BRANCHES,
     SKILLS,

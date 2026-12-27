@@ -3,7 +3,7 @@
 // ============================================================================
 
 (() => {
-  const { ZONES, TIER_ORDER, RARITIES, SPECIES, UPGRADES, SKILL_BRANCHES, SKILLS, MUTATIONS, CHUM_TIERS, MOVE_DISCS, DECOR_TIERS, DECORATIONS, TANK_THEMES, SAILORS, getSpeciesById, getMutationById, getChumById, getUpgradeCost } = window.FISH_DATA;
+  const { ZONES, TIER_ORDER, RARITIES, SPECIES, UPGRADE_GROUPS, UPGRADES, SKILL_BRANCHES, SKILLS, MUTATIONS, CHUM_TIERS, MOVE_DISCS, DECOR_TIERS, DECORATIONS, TANK_THEMES, SAILORS, getSpeciesById, getMutationById, getChumById, getUpgradeCost } = window.FISH_DATA;
   const SPRITES = window.SPRITES;
   const AUDIO = window.COZY_AUDIO;
 
@@ -920,6 +920,38 @@
     if (hoveredFishInfo && hoveredFishInfo.source === 'tank') hideFishTooltip();
   });
 
+  // Compute what Chum tier & quantity a fish produces when chummed!
+  function getChumYieldForFish(fish) {
+    const sp = getSpeciesById(fish.speciesId);
+    const rar = getTier(sp ? sp.rarity : 'common');
+    // Higher rarity + shiny/mutation upgrades the resulting chum tier!
+    const tierUp = (fish.shiny || fish.mutation) ? 1 : 0;
+    const mapByRank = ['uncommon', 'uncommon', 'uncommon', 'rare', 'epic', 'legendary', 'divine'];
+    const baseChumId = mapByRank[Math.min(6, rar.rank)] || 'uncommon';
+    const order = ['uncommon', 'rare', 'epic', 'legendary', 'divine'];
+    const baseIdx = order.indexOf(baseChumId);
+    // Common -> uncommon (or rare if shiny/mutated), Uncommon -> uncommon/rare, Rare -> rare/epic, etc.
+    const finalIdx = Math.min(order.length - 1, baseIdx + (rar.rank >= 1 ? tierUp : 0));
+    const chumId = order[finalIdx];
+
+    let qty = rar.rank >= 6 ? 4 : rar.rank >= 5 ? 3 : rar.rank >= 2 ? 2 : 1;
+    if (fish.trophy) qty += 1;
+    if (fish.shiny && fish.mutation) qty += 1;
+    return { chum: getChumById(chumId), qty };
+  }
+
+  function showInfoToast(html, borderColor = '#63d2ff') {
+    const layer = document.getElementById('catch-toast-layer');
+    if (!layer) return;
+    const el = document.createElement('div');
+    el.className = 'catch-toast';
+    el.style.borderColor = borderColor;
+    el.innerHTML = html;
+    layer.appendChild(el);
+    while (layer.children.length > 3) layer.removeChild(layer.firstChild);
+    setTimeout(() => el.remove(), 3000);
+  }
+
   // Catch toast helper
   function showCatchToast(fish) {
     const sp = getSpeciesById(fish.speciesId);
@@ -1707,6 +1739,7 @@
             card.className = 'card card-col';
             card.style.borderLeft = `3px solid ${rar.color}`;
             const sellVal = getSellValue(f);
+            const chumYield = getChumYieldForFish(f);
             card.innerHTML = `
               <div style="display:flex; align-items:center; gap:10px;">
                 <div class="card-sprite"><img src="${SPRITES.getFishDataUrl(sp.id, f.shiny)}" /></div>
@@ -1725,6 +1758,7 @@
                   ${tankFull
                     ? `<button class="${isPickingSwap ? 'primary-btn' : 'btn'} js-swap" title="Swap with a fish in your Tank">⇄ Swap</button>`
                     : `<button class="btn js-tank" title="Move into Aquarium">🐠 Tank</button>`}
+                  <button class="btn js-chum" style="border-color:${chumYield.chum.color}; color:${chumYield.chum.color}" title="Grind into ${chumYield.qty}× ${chumYield.chum.name}">🥩 ×${chumYield.qty}</button>
                   <button class="btn js-sell">🐚 ${sellVal}</button>
                 </div>
               </div>
@@ -1766,6 +1800,28 @@
               });
               card.appendChild(swapBox);
             }
+
+            card.querySelector('.js-chum').onclick = () => {
+              const realIdx = state.bucket.findIndex(x => x.uid === f.uid);
+              if (realIdx < 0) return;
+              const { chum, qty } = getChumYieldForFish(f);
+              state.bucket.splice(realIdx, 1);
+              if (swapPickerUid === f.uid) swapPickerUid = null;
+              state.chumStock[chum.id] = (state.chumStock[chum.id] || 0) + qty;
+              // Auto-equip if crafted chum is higher tier than currently equipped chum
+              if (chum.rarityBoost > getChumById(state.activeChum).rarityBoost) {
+                state.activeChum = chum.id;
+              }
+              AUDIO.playPlop();
+              showInfoToast(
+                `🥩 Crafted <strong style="color:${chum.color}">${qty}× ${chum.name}</strong> from ${sp.name}!`,
+                chum.color
+              );
+              updateChumPill();
+              updateHudNumbers();
+              renderDrawer();
+              saveState();
+            };
 
             card.querySelector('.js-sell').onclick = () => {
               const realIdx = state.bucket.findIndex(x => x.uid === f.uid);
@@ -2123,33 +2179,45 @@
       bodyEl.appendChild(subTabs);
 
       if (gearTab === 'gear') {
-        for (const u of UPGRADES) {
-          const lvl = state.upgrades[u.id] || 0;
-          const isMax = lvl >= u.maxLevel;
-          const cost = getUpgradeCost(u.id, lvl);
-          const card = document.createElement('div');
-          card.className = 'card';
-          card.innerHTML = `
-            <div class="card-sprite" style="font-size:20px">${u.icon}</div>
-            <div class="card-info">
-              <div class="card-title">${u.name} <span class="badge">Lv ${lvl}/${u.maxLevel}</span></div>
-              <div class="card-sub">${u.levels[lvl]} — ${u.desc}</div>
-            </div>
-            <button class="${!isMax && state.coins >= cost ? 'primary-btn' : 'btn'} js-buy" ${isMax || state.coins < cost ? 'disabled' : ''}>
-              ${isMax ? 'MAX' : `🐚 ${cost}`}
-            </button>
-          `;
-          card.querySelector('.js-buy').onclick = () => {
-            if (isMax || state.coins < cost) return;
-            state.coins -= cost;
-            state.upgrades[u.id] = lvl + 1;
-            AUDIO.playUpgrade();
-            renderZones();
-            updateHudNumbers();
-            renderDrawer();
-            saveState();
-          };
-          bodyEl.appendChild(card);
+        for (const grp of UPGRADE_GROUPS) {
+          const grpLbl = document.createElement('div');
+          grpLbl.className = 'section-label';
+          grpLbl.style.color = grp.color;
+          grpLbl.style.borderBottom = `1px solid rgba(255,255,255,0.08)`;
+          grpLbl.style.paddingBottom = '3px';
+          grpLbl.textContent = grp.label;
+          bodyEl.appendChild(grpLbl);
+
+          const items = UPGRADES.filter(u => u.group === grp.id);
+          for (const u of items) {
+            const lvl = state.upgrades[u.id] || 0;
+            const isMax = lvl >= u.maxLevel;
+            const cost = getUpgradeCost(u.id, lvl);
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.style.borderLeft = `3px solid ${grp.color}`;
+            card.innerHTML = `
+              <div class="card-sprite" style="font-size:20px">${u.icon}</div>
+              <div class="card-info">
+                <div class="card-title">${u.name} <span class="badge">Lv ${lvl}/${u.maxLevel}</span></div>
+                <div class="card-sub">${u.levels[lvl]} — ${u.desc}</div>
+              </div>
+              <button class="${!isMax && state.coins >= cost ? 'primary-btn' : 'btn'} js-buy" ${isMax || state.coins < cost ? 'disabled' : ''}>
+                ${isMax ? 'MAX' : `🐚 ${cost}`}
+              </button>
+            `;
+            card.querySelector('.js-buy').onclick = () => {
+              if (isMax || state.coins < cost) return;
+              state.coins -= cost;
+              state.upgrades[u.id] = lvl + 1;
+              AUDIO.playUpgrade();
+              renderZones();
+              updateHudNumbers();
+              renderDrawer();
+              saveState();
+            };
+            bodyEl.appendChild(card);
+          }
         }
       } else if (gearTab === 'chum') {
         const hint = document.createElement('div');
